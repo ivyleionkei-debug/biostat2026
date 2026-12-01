@@ -1,0 +1,1694 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 13 Biostatistics Lecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F3F0E8; --paper2:#EAE5D9; --card:#FFFFFF; --ink:#141414; --ink2:#45443F; --muted:#6B6960; --line:#D8D2C4;
+  --track:#C2410C; --track-soft:#F7DED2; --track-hi:#F07A4A; --court:#1D5BB8; --court-soft:#DCE6F6;
+  --ok:#1F7A3A; --ok-soft:#DDEFE1; --bad:#B42318; --bad-soft:#FBE3E0; --stuck:#9A5800; --stuck-soft:#F6E7CC;
+  --jv:#2F6DB5; --jv-soft:#E6EEF8; --jv-panel:#F6F7F9; --jv-line:#CDD4DE;
+  --case:var(--track); --case-soft:var(--track-soft);
+  --r:14px; --rs:10px; color-scheme:light;
+  --disp:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+  --body:"Inter","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--track);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.zh{font-family:"Noto Sans TC",var(--body)}
+.z{display:block;font-size:.88em;color:var(--ink2);font-family:"Noto Sans TC",var(--body);font-weight:400}
+i.v{font-style:italic}
+code,.mono{font-family:var(--mono);font-size:.9em}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+
+/* ---- top bar: the 7 stops ---- */
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.bar .wk{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.bar .wk b{color:var(--track)}
+.stops{display:flex;gap:2px;margin-left:auto;overflow:hidden}
+.stops button{border:0;background:transparent;border-radius:99px;padding:6px 11px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:baseline;white-space:nowrap;transition:background .15s,color .15s}
+.stops button .n{font-family:var(--mono);font-size:11px}
+.stops button:hover{color:var(--ink);background:var(--paper2)}
+.stops button[aria-current="true"]{background:var(--ink);color:var(--paper)}
+.stops button.done .n::after{content:" ✓";color:var(--ok)}
+@media(max-width:1020px){.stops button .t{display:none}.stops button{padding:6px 9px}}
+
+/* ---- hero: the 16-week track ---- */
+.hero{background:var(--ink);color:var(--paper);padding:56px 0 44px;margin-bottom:8px}
+.hero .top{display:grid;grid-template-columns:auto 1fr;gap:12px 32px;align-items:end}
+.hero .big{font-family:var(--disp);font-weight:600;font-size:clamp(96px,16vw,200px);line-height:.8;letter-spacing:-.05em;color:var(--track-hi)}
+.hero h1{font-family:var(--disp);font-weight:600;font-size:clamp(36px,5.4vw,64px);line-height:1;letter-spacing:-.03em;margin:0}
+.hero h1 .z{color:#CFCABE;font-size:.5em;letter-spacing:0;margin-top:10px;font-weight:500}
+.hero .line{margin:18px 0 0;font-size:18px;max-width:60ch;color:#E8E3D7}
+.hero .line .z{color:#B9B3A6;font-size:15px}
+@media(max-width:700px){.hero .top{grid-template-columns:1fr}.hero{padding:36px 0 32px}}
+.track{margin-top:40px;display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+
+.seg{position:relative;padding-top:12px;font-size:11px;line-height:1.25;color:#9C978C;min-width:0}
+.seg::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;border-radius:3px;background:#3A3934}
+.seg.done::before{background:#77736A}
+.seg.now::before{background:var(--track-hi)}
+.seg b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;color:#C9C4B8}
+.seg.now{color:var(--paper)} .seg.now b{color:var(--track-hi)}
+.seg .lab{display:block;word-break:keep-all;overflow-wrap:normal;hyphens:auto}
+.seg .lab.zh{word-break:normal;overflow-wrap:anywhere;line-break:strict;font-size:10.5px;letter-spacing:-.02em}
+.seg{overflow:hidden}
+.track-cap{display:none}
+@media(max-width:1023px){.track{grid-template-columns:repeat(16,1fr);gap:3px;row-gap:0}.seg{padding-top:10px}.seg .lab,.seg .here{display:none}.seg b{font-size:9px;text-align:center}.track-cap{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:#CFCABE}.track-cap b{color:var(--track-hi);font-family:var(--mono);font-weight:500}}
+.seg.fin::before{background:repeating-linear-gradient(90deg,var(--paper) 0 6px,#3A3934 6px 12px)}
+.seg.fin{color:var(--paper)}
+.here{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:10.5px;color:var(--ink);background:var(--track-hi);border-radius:4px;padding:1px 5px}
+
+/* ---- stage header ---- */
+.stage{padding:40px 0 64px}
+.sh{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;align-items:end;margin-bottom:28px}
+.sh .ix{font-family:var(--disp);font-weight:600;font-size:clamp(56px,8vw,96px);line-height:.85;letter-spacing:-.05em;color:var(--case)}
+.sh h2{font-family:var(--disp);font-weight:600;font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sh h2 .z{font-size:.5em;letter-spacing:0;margin-top:6px;font-weight:500}
+.sh .key{grid-column:2;margin:10px 0 0;font-size:17px;max-width:60ch}
+@media(max-width:600px){.sh{grid-template-columns:1fr}.sh .key{grid-column:1}}
+.stage.ca{--case:var(--track);--case-soft:var(--track-soft)}
+.stage.cb{--case:var(--court);--case-soft:var(--court-soft)}
+.stage.neutral{--case:var(--ink);--case-soft:var(--paper2)}
+
+/* ---- blocks ---- */
+.blk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:18px}
+.blk>h3{font-family:var(--disp);font-weight:600;font-size:22px;letter-spacing:-.01em;margin:0 0 4px;line-height:1.2}
+.blk>h3 .z{font-size:.66em;margin-top:2px;letter-spacing:0}
+.blk .lead{margin:6px 0 0;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.file{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12.5px;background:var(--paper2);border-radius:8px;padding:4px 10px;margin-top:10px}
+.file em{font-style:normal;font-family:"Noto Sans TC",var(--body);font-size:11.5px;color:var(--muted)}
+
+/* ---- buttons ---- */
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:99px;padding:8px 18px;font-weight:600;font-size:14px;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+
+/* ---- facts (case cards) ---- */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:16px}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}}
+.facts div{padding:14px 14px 14px 0}
+.facts div+div{padding-left:14px;border-left:1px solid var(--line)}
+@media(max-width:760px){.facts div:nth-child(3){border-left:0;padding-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+.facts b{display:block;font-family:var(--disp);font-weight:600;font-size:30px;line-height:1.05;letter-spacing:-.02em;color:var(--case)}
+.facts span{display:block;font-size:13.5px;color:var(--ink2);margin-top:4px}
+.study-t{font-family:"Noto Sans TC",var(--body);font-weight:700;font-size:19px;line-height:1.4;margin:6px 0 0}
+.rq{margin:8px 0 10px;font-size:16.5px;line-height:1.5}.rq b{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-weight:500}
+.steptag{display:block;margin-top:28px}
+.orig{margin-top:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14.5px;color:var(--ink2)}
+.orig b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:13.5px;background:var(--paper2);padding:2px 8px;border-radius:6px}
+
+/* ---- Jamovi window ---- */
+.jw{border:1px solid var(--jv-line);border-radius:12px;overflow:hidden;background:var(--card);margin-top:16px}
+.jw-bar{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--jv);color:#fff;font-size:13px;flex-wrap:wrap}
+.jw-bar .dots{display:flex;gap:5px}.jw-bar .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);display:block}
+.jw-bar .path{font-weight:600}
+.jw-bar .path span{opacity:.75;font-weight:400}
+.jw-bar .fn{margin-left:auto;font-family:var(--mono);font-size:11.5px;opacity:.9}
+.jw-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+@media(max-width:860px){.jw-body{grid-template-columns:minmax(0,1fr)}}
+.jw-opts{background:var(--jv-panel);border-right:1px solid var(--jv-line);padding:14px}
+@media(max-width:860px){.jw-opts{border-right:0;border-bottom:1px solid var(--jv-line)}}
+.jw-res{padding:14px 16px}
+.jw-res h5{margin:0 0 6px;font-size:14px;font-weight:600}
+.jw-note{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.vm{display:grid;grid-template-columns:minmax(96px,.8fr) 18px minmax(0,1.4fr);gap:8px;align-items:start}
+.vm .vl{background:#fff;border:1px solid var(--jv-line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.vm .arr{align-self:center;color:var(--jv);font-size:14px;text-align:center}
+.vm .bx{display:flex;flex-direction:column;gap:6px}
+.vm .b{border:1px solid var(--jv-line);background:#fff;border-radius:8px;padding:5px 7px;min-height:34px}
+.vm .b .bl{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.vm .b.bad{border-color:var(--bad);background:var(--bad-soft)}
+.var{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;padding:2px 7px;border-radius:5px;background:var(--jv-soft);color:var(--ink);margin:1px 2px 1px 0}
+.vl .var{background:transparent}
+.var.x{background:#fff;outline:1.5px solid var(--bad);color:var(--bad)}
+.var svg{width:12px;height:12px;flex:none;color:var(--jv)}
+.do{margin:12px 0 0;padding-left:18px;font-size:13.5px;display:grid;gap:4px}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 7px;text-align:right;border-bottom:1px solid #E6E9EE;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t thead th{font-weight:500;color:var(--muted);font-size:12px;border-bottom:1.5px solid var(--ink)}
+table.t tr.dim td{color:#8A8F98}
+table.t tr.go td{background:#FFF8E6}
+table.t.src td{white-space:normal;text-align:left;vertical-align:top}table.t.src td:first-child{font-family:var(--mono);width:34%}@media(max-width:600px){table.t.src td{display:block;width:auto;border-bottom:0;padding:4px 7px}table.t.src tr{display:block;border-bottom:1px solid #E6E9EE;padding:4px 0}table.t.src td:first-child{width:auto}}table.t.src td .z{font-size:12px}table.t.pico td:first-child{width:24%}
+table.t td input{width:5.6em;font:inherit;font-family:var(--mono);font-size:14px;text-align:right;padding:3px 6px;border:1.5px dashed var(--track);border-radius:6px;background:#fff;color:var(--ink)}
+table.t td input.good{border:1.5px solid var(--ok);background:var(--ok-soft)}
+table.t td input.off{border:1.5px solid var(--bad)}
+.tw{overflow-x:auto}
+.chk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.chk .msg{font-size:13.5px}
+.chk .msg.ok{color:var(--ok);font-weight:600}
+.chk .msg.no{color:var(--bad)}
+.chk .msg .z{font-size:12.5px}
+
+/* ---- R console ---- */
+.rc{background:#17181A;color:#E9E7E0;border-radius:12px;overflow:hidden;margin-top:16px}
+.rc .rb{padding:9px 14px;font-family:var(--mono);font-size:12px;color:#A9A59B;border-bottom:1px solid #2B2C2F}
+.rc pre{margin:0;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.rc .cm{color:#8DB6F2}
+mark.h1{background:#FFD8A8;color:#141414;border-radius:3px;padding:0 3px}
+mark.h2{background:#C9E7C9;color:#141414;border-radius:3px;padding:0 3px}
+.eq{font-family:var(--disp);font-weight:600;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em;margin-top:18px}
+.eq .z{font-size:.55em;margin-top:2px;letter-spacing:0}
+
+/* ---- tabs inside a stage ---- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+.tabs button[aria-selected="true"]{border-color:var(--case);background:var(--case);color:#fff}
+.tabs button .ok{color:var(--ok);margin-left:6px}
+.tabs button[aria-selected="true"] .ok{color:#fff}
+
+/* ---- items (multiple choice) ---- */
+.q{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.blk>.q:first-of-type,.blk>div>.q:first-child{border-top:0;padding-top:0}
+.fx+div>.q:first-child{border-top:1px solid var(--line);padding-top:16px}
+.q .qt{font-weight:600;font-size:16.5px;margin:0;line-height:1.4}
+.q .qt .z{font-weight:400;font-size:14px;margin-top:2px}
+.q .op{display:grid;gap:8px;margin-top:12px}
+.q .op.chips{display:flex;flex-wrap:wrap}
+.q .op button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:var(--rs);padding:9px 12px;font-size:14.5px;line-height:1.35;transition:border-color .12s,transform .12s}
+.q .op button .z{font-size:13px}
+.q .op button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.q .op button[aria-pressed="true"]{border-color:var(--ink);background:var(--paper2)}
+.q .op button:disabled{cursor:default}
+.q .op button.key{border-color:var(--ok);background:var(--ok-soft)}
+.q .op button.miss{border-color:var(--bad);background:var(--bad-soft)}
+.q .op button.dim{opacity:.5}
+.q .op button .mk{font-weight:700;margin-right:6px}
+.q .fb{margin-top:10px;font-size:14px;padding:9px 12px;border-radius:var(--rs);background:var(--paper2)}
+.q .fb.ok{background:var(--ok-soft)} .q .fb.no{background:var(--bad-soft)}
+.q .fb b{display:block}
+.q .fb .z{font-size:13px}
+.q .hint{margin-top:8px;font-size:13.5px;padding:8px 12px;border-left:3px solid var(--stuck);background:var(--stuck-soft);border-radius:0 8px 8px 0}
+.q .hint .hl{display:block;font-family:var(--mono);font-size:10.5px;color:var(--stuck);letter-spacing:.06em;text-transform:uppercase}
+.q .hint .z{font-size:12.5px}
+.q .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* ---- "what did they report": sentence + six chips ---- */
+.sent{font-family:"Noto Sans TC",var(--body);font-size:clamp(17px,2vw,21px);line-height:2.1;padding:16px 18px;background:var(--paper);border-radius:var(--rs);border-left:4px solid var(--case)}
+.sent .pt{border-bottom:2px solid transparent;padding:0 1px}
+.sent.on .pt.y{border-bottom-color:var(--ok);background:var(--ok-soft)}
+.sent .pt .lb,.sent .gh{display:none}
+.sent.on .pt .lb{display:inline;font-family:var(--mono);font-size:10.5px;color:var(--ok);margin-left:3px;vertical-align:super}
+.sent.on .gh{display:inline-block;font-family:var(--mono);font-size:11.5px;line-height:1.4;color:var(--bad);border:1.5px dashed var(--bad);border-radius:5px;padding:0 5px;margin:0 3px;vertical-align:middle}
+.six{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.six button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:14px;transition:transform .12s}
+.six button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ink)}
+.six button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.six button[aria-pressed="true"]::before{content:"✓ "}
+.six button.r-ok,.six button.r-ok[aria-pressed="true"]{background:var(--ok-soft);color:var(--ink);border-color:var(--ok)}
+.six button.r-no,.six button.r-no[aria-pressed="true"]{background:var(--bad-soft);color:var(--ink);border:2px solid var(--bad)}
+.six button.r-ok::before,.six button.r-no::before{content:none!important}
+.six button .vd{display:block;font-size:12px;font-weight:600;margin-top:2px;text-align:left}
+.six button.r-ok .vd{color:var(--ok)} .six button.r-no .vd{color:var(--bad)}
+.six button.r-ok,.six button.r-no{border-radius:12px;text-align:left}
+.six button:disabled{cursor:default}
+.six-hint{font-size:13px;color:var(--muted);margin-top:8px}
+.score{font-family:var(--disp);font-weight:600;font-size:28px;margin-top:12px}
+.score .z{font-size:.5em;font-weight:400}
+
+/* ---- slope chips (warm-up) ---- */
+.fx{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.fx div{font-family:var(--mono);font-size:15px;background:var(--paper);border-radius:var(--rs);padding:10px 14px}
+.fx div b{font-family:var(--body);display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:2px}
+
+/* ---- scoreboard (case A decide) ---- */
+.board{display:grid;gap:0;margin-top:6px;border-top:1.5px solid var(--ink)}
+.board div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.board div b{font-weight:600}
+.board div span{color:var(--ink2);font-size:14px}
+.board div em{font-style:normal;font-family:var(--mono);font-size:clamp(18px,2.4vw,26px);font-weight:500}
+
+@media(max-width:600px){.board div{grid-template-columns:1fr auto}.board div span{grid-column:1/-1;order:3}}
+
+/* ---- dot matrix (case B) ---- */
+.dots{margin-top:14px}
+.dots svg{width:100%;height:auto;display:block}
+.dots .seg2{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.dots .seg2 button{border:0;background:var(--card);padding:7px 14px;font-size:14px}
+.dots .seg2 button[aria-pressed="true"]{background:var(--case);color:#fff}
+.dfbig{display:flex;gap:28px;flex-wrap:wrap;align-items:baseline;margin-top:16px}
+.dfbig div{font-family:var(--disp);font-weight:600;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-.03em}
+.dfbig div small{display:block;font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:6px}
+.dfbig div.b{color:var(--case)}
+.dfbig .ar{font-size:32px;color:var(--muted)}
+
+/* ---- APA writer ---- */
+.apaw textarea,.pair textarea{width:100%;font:inherit;font-size:15px;min-height:90px;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--rs);background:#fff;color:var(--ink);resize:vertical;margin-top:10px}
+.apaw textarea:focus,.pair textarea:focus{border-color:var(--ink);outline:none}
+.model{margin-top:14px;font-size:15px;line-height:2;padding:14px 16px;background:var(--paper);border-radius:var(--rs)}
+.model .k{border-bottom:2px solid var(--ok)}
+.model .k sup{font-family:var(--mono);font-size:10px;color:var(--ok);margin-left:2px}
+.sm{font-size:13px;color:var(--muted);margin-top:8px}
+.sub{display:block;font-size:12px;color:var(--muted);margin-top:4px;font-weight:400}
+.sm.ok{color:var(--ok)} .sm.bad{color:var(--bad)}
+
+/* ---- fix cards (stage 6) ---- */
+.ai{margin-top:10px;display:grid;gap:8px}
+.ai .me{justify-self:end;max-width:86%;background:var(--paper2);border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:14.5px}
+.ai .bot{max-width:92%;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:14.5px}
+.ai .bot .z,.ai .me .z{font-size:13px}
+.wide{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:12px}
+@media(max-width:700px){.wide{grid-template-columns:1fr}}
+.wide .x{font-family:var(--disp);font-size:28px;color:var(--bad);text-align:center}
+
+/* ---- stuck ---- */
+#stuckBtn{position:fixed;right:20px;bottom:20px;z-index:40;border:0;background:var(--stuck);color:#fff;border-radius:99px;padding:11px 18px;font-weight:600;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;gap:8px;align-items:center;transition:transform .12s}
+#stuckBtn:hover{transform:translateY(-2px)}
+#stuckBtn .cnt{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.25);border-radius:99px;padding:0 8px}
+@media(max-width:600px){#stuckBtn{right:12px;bottom:12px;padding:9px 14px}}
+#stuckDr{position:fixed;z-index:50;right:20px;bottom:76px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--stuck)}
+@media(max-width:600px){#stuckDr{right:12px;left:12px;width:auto;bottom:64px}}
+#stuckDr h3{font-family:var(--disp);font-size:20px;margin:0}
+#stuckDr .f{margin-top:12px}
+#stuckDr .f>b{display:block;font-size:13px;margin-bottom:6px}
+#stuckDr select,#stuckDr textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:var(--rs);background:#fff}
+#stuckDr textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13.5px}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button:disabled{cursor:default}
+.slog{display:grid;gap:6px;margin-top:10px}
+.slog div{font-size:13.5px;background:var(--stuck-soft);border-radius:8px;padding:7px 10px}
+.slog div b{color:var(--stuck)}
+
+/* ---- gate, done line, footer ---- */
+.gate{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;max-width:min(520px,calc(100vw - 32px))}
+.gate .z{color:#CFCABE}
+.can{margin-top:22px;font-family:var(--disp);font-size:20px;font-weight:600;color:var(--ok);display:flex;gap:10px;align-items:baseline}
+.can .z{font-size:.72em}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.who input{font:inherit;font-size:16px;padding:9px 14px;border-radius:99px;border:1.5px solid #5A5850;background:transparent;color:var(--paper);min-width:220px}
+.who input::placeholder{color:#9C978C}
+.who .ok{color:var(--track-hi);font-weight:600}
+.who button{border:0;background:transparent;color:#9C978C;font-size:13px;text-decoration:underline}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:18px 0 90px;margin-top:10px;font-size:13px;color:var(--muted)}
+.note{font-size:14px;margin-top:10px}
+.note.ok{color:var(--ok)} .note.bad{color:var(--bad)}
+
+.refs{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:20px;font-size:12.5px;color:var(--muted)}.refs p{margin:6px 0 0;padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+
+
+/* ---------- Week 11 additions ---------- */
+.flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:14px 0 0;padding:0;border-top:1.5px solid var(--ink);counter-reset:fl}
+.flow li{counter-increment:fl;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.flow li::before{content:counter(fl);display:block;font-family:var(--disp);font-weight:600;font-size:30px;line-height:1;color:var(--track);margin-bottom:6px}
+.flow li b{font-weight:600;display:block}
+@media(max-width:600px){.flow{grid-template-columns:1fr 1fr}}
+.wait{margin:12px 0 0;padding:10px 14px;border:1.5px dashed var(--line);border-radius:var(--rs);font-size:14.5px;color:var(--muted)}
+.wait .z{font-size:13px}
+.fig{margin-top:14px}
+.fig svg{display:block;width:100%;height:auto;max-width:640px}
+.fig.sq svg{max-width:360px}
+.fig .cap{font-size:13px;color:var(--muted);margin:6px 0 0}
+.fig .cap .z{font-size:12.5px}
+.fig text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.calc{margin-top:12px;font-family:var(--mono);font-size:13.5px;padding:10px 12px;background:var(--paper2);border-radius:var(--rs);overflow-wrap:anywhere}
+.calc .z{font-family:"Noto Sans TC",var(--body);font-size:12.5px}
+.q:first-child{margin-top:8px;padding-top:0;border-top:0}
+.foot>span:first-child{min-width:0;overflow-wrap:anywhere}.foot{flex-wrap:wrap}
+.q .op button.key,.q .op button.miss,.q .op button.dim{color:var(--ink)}
+.jw-body.stack{grid-template-columns:minmax(0,1fr)}
+details.rv{border-top:1px solid var(--line);padding:12px 0}
+details.rv:first-of-type{margin-top:10px}
+details.rv summary{cursor:pointer;font-size:16.5px;line-height:1.4;list-style:none;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv summary::after{content:"+";font-family:var(--disp);font-size:24px;line-height:1;grid-row:1 / span 2;grid-column:2;color:var(--case)}
+details.rv[open] summary::after{content:"−"}
+details.rv summary .z{grid-column:1;font-size:14px}
+details.rv .ans{margin-top:10px;padding:10px 14px;background:var(--paper);border-radius:var(--rs);font-size:15px;line-height:1.55}
+details.rv .ans .z{font-size:13.5px;margin-top:4px}
+.seg2.sw{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.seg2.sw button{border:0;background:var(--card);padding:7px 16px;font-size:14px}
+.seg2.sw button[aria-pressed="true"]{background:var(--case);color:#fff}
+.rkd,#rkMean{transition:transform .6s ease,opacity .3s}
+@media(prefers-reduced-motion:reduce){.rkd,#rkMean{transition:none}}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,1.4fr) 64px;gap:12px;align-items:center;margin-top:14px;font-size:14.5px}
+.sl .z{font-size:13px}
+.sl input[type=range]{width:100%;accent-color:var(--case)}
+.sl output{font-family:var(--mono);font-size:15px;text-align:right}
+@media(max-width:600px){.sl{grid-template-columns:1fr 64px}.sl>span{grid-column:1 / -1}}
+.board.two,.board.three{margin-top:16px}
+.board div span .z,.board div b .z{font-size:12.5px}
+@media(max-width:600px){.board div{grid-template-columns:1fr}}
+.q .op.chips button[aria-pressed="true"]{color:var(--ink)}
+.def{margin:10px 0 0;padding:10px 14px;background:var(--paper);border-radius:var(--rs);font-size:15px;line-height:1.5}
+.def .z{font-size:13.5px;margin-top:2px}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.part{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:var(--rs);padding:7px 12px;font-size:14px;text-align:left;cursor:grab;line-height:1.3}
+.part b{font-weight:600;display:block}.part .v{font-family:var(--mono);font-size:13px;color:var(--ink2)}
+.part[aria-pressed="true"]{background:var(--ink);color:var(--paper)}.part[aria-pressed="true"] .v{color:var(--paper)}
+.part.used{opacity:.35;border-style:dashed;cursor:default}
+.model.rep{font-size:16px;line-height:2.4}
+.slot{display:inline-block;min-width:150px;min-height:1.7em;line-height:1.7;vertical-align:middle;border:1.5px dashed var(--muted);border-radius:8px;padding:0 8px;background:var(--card);cursor:pointer;text-align:center}
+.slot.sm{min-width:56px}
+.slot.over{border-color:var(--ink);background:var(--paper2)}
+.slot.on{border:1.5px solid var(--ok);background:var(--ok-soft);cursor:default;min-width:0}
+table.t.cmp td.df{background:var(--stuck-soft)}
+table.t.cmp td:first-child{font-family:var(--body);width:26%}
+@media(max-width:600px){.slot{min-width:96px}}
+.selfq{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px}
+.selfq p{margin:0 0 6px;font-size:15px;line-height:1.4}.selfq p .z{font-size:13.5px}
+#selfBox .f{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:6px;font-size:13.5px}
+#selfBox .f b{font-weight:500;color:var(--ink2)}
+#selfBox .f:has(textarea){grid-template-columns:1fr}
+#selfBox textarea{width:100%;font:inherit;font-size:15px;min-height:56px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--rs);background:#fff;color:var(--ink);resize:vertical}
+#selfBox .chips{display:flex;gap:6px;flex-wrap:wrap}
+#selfBox .chips button{min-width:38px;text-align:center}
+#fabs{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;gap:10px;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:center;max-width:calc(100vw - 24px)}
+#fabs #stuckBtn{position:static;white-space:nowrap}
+#selfBtn{border:0;background:var(--court);color:#fff;border-radius:99px;padding:11px 18px;font-weight:600;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;gap:8px;align-items:center;transition:transform .12s;white-space:nowrap}
+#selfBtn[hidden]{display:none}
+#selfBtn:hover{transform:translateY(-2px)}
+#selfBtn .cnt{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.25);border-radius:99px;padding:0 8px}
+#selfDr{position:fixed;z-index:50;right:20px;bottom:76px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--court)}
+#selfDr h3{font-family:var(--disp);font-size:20px;margin:0}
+#stuckBtn{white-space:nowrap}
+@media(max-width:600px){#fabs{right:12px;bottom:12px;gap:6px}#selfBtn{padding:9px 12px;font-size:13.5px}#selfDr{right:12px;left:12px;width:auto;bottom:64px}}
+@media(max-width:360px){#selfBtn{font-size:12.5px;padding:9px 10px}}
+
+/* ---------- Week 11 accent: teal in place of Week 10's orange ---------- */
+:root{--track:#BE185D;--track-soft:#FBE1EC;--track-hi:#F472B6}
+.qn{display:inline-block;font-family:var(--mono);font-size:.78em;font-weight:500;color:var(--case);border:1.5px solid var(--case);border-radius:6px;padding:0 6px;margin-right:8px;vertical-align:.08em;letter-spacing:.02em}
+.qn:empty{display:none}
+
+/* ---------- week menu in the top bar; links on the 16-week track ---------- */
+.bar .wk{position:relative;flex:none}
+#wkBtn{font:inherit;font-family:var(--disp);font-weight:600;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:6px 12px 6px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#wkBtn::after{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--track)}
+#wkBtn:hover,#wkBtn[aria-expanded="true"]{border-color:var(--ink)}
+#wkMenu{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+#wkMenu .wi{display:block;padding:8px 12px;border-radius:9px;font-family:var(--body);font-weight:400;font-size:14.5px;line-height:1.35;color:var(--ink);text-decoration:none;white-space:normal}
+#wkMenu .wi b{font-family:var(--disp);font-weight:600;margin-right:4px}
+#wkMenu .wi .zh{color:var(--ink2);font-size:13.5px}
+#wkMenu a.wi:hover,#wkMenu a.wi:focus-visible{background:var(--paper2);outline:none}
+#wkMenu .wi.here{background:var(--track-soft)}#wkMenu .wi.here b{color:var(--track)}
+#wkMenu .wi.off{color:var(--muted);opacity:.6}#wkMenu .wi.off .zh{color:var(--muted)}
+.seg.lnk a{color:inherit;text-decoration:none;display:block}
+.seg.lnk .lab:not(.zh){text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
+.seg.lnk a:hover b,.seg.lnk a:hover .lab{color:var(--paper)}
+.seg.lnk a:focus-visible{outline:2px solid var(--track-hi);outline-offset:3px;border-radius:4px}
+.stops{overflow-x:auto;scrollbar-width:none}.stops::-webkit-scrollbar{display:none}
+/* the five stage buttons always fit: Chinese labels show on the current stage only when the bar is narrow */
+@media(max-width:1500px){.stops button:not([aria-current="true"]) .t .zh{display:none}}
+@media(max-width:1020px){.stops button[aria-current="true"] .t{display:inline}.stops button[aria-current="true"] .t .zh{display:none}}
+@media(max-width:560px){.stops button[aria-current="true"] .t{display:none}}
+
+/* knowledge table in 01: today's row in the accent colour, reference rows in grey */
+table.t.kn tr.today td{background:var(--track-soft);color:var(--ink);font-weight:600}
+table.t.kn tr.today td:first-child{box-shadow:inset 4px 0 0 var(--track)}
+table.t.kn tr.ref td,table.t.kn tr.ref td .z{color:#8A8F98}
+
+/* ---- 00 · which test: answers on the left, the map on the right ---- */
+#mpTop{padding-top:12px;padding-bottom:12px}
+#mpTop>h3{font-size:19px}
+#mpTop>h3 .z{display:inline;margin-left:10px}
+.mq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+.mp-r .chips.ab .ord{flex-basis:100%;font-size:11.5px;line-height:1.3;color:var(--ink2)}
+.mp-r .chips.ab .ord .zh{margin-left:6px}
+.mq button{display:block;white-space:nowrap;overflow:hidden;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:4px 6px 4px 5px;font-size:12px;line-height:1.2;transition:background-color .2s,border-color .2s,transform .12s}
+.mq button:active{transform:scale(.96)}
+.mq button .qn{margin-right:0;font-size:10px;background:#fff;padding:0 4px}
+.mq button .tt{display:block;font-weight:600}
+.mq button .l2{display:flex;gap:5px;align-items:center;margin-top:1px}
+.mq button .l2 .zh{font-size:11px;color:var(--ink2)}
+.mq button[aria-pressed="true"]{background:var(--track-soft);border-color:var(--track);box-shadow:inset 0 -3px 0 var(--track)}
+.mq-p{margin-top:6px;padding:5px 12px;border:1.5px solid var(--track);border-radius:var(--rs);background:#fff;animation:mpTick .35s cubic-bezier(.2,.8,.2,1)}
+.mq-h{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.mq-q b{font-size:14.5px;line-height:1.3}
+.mq-q .zh{display:block;font-size:12px;color:var(--ink2)}
+.mq-a{display:flex;gap:10px;align-items:center;flex:none;font-size:12px;line-height:1.25;color:var(--ink2);text-align:right}
+.mq-a .zh{display:block}
+.mq button .tt{min-width:0}
+.mq-a .btn{padding:6px 14px;font-size:13px;white-space:nowrap}
+.mq-g{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}
+.mq-g>div{display:flex;gap:8px;font-size:12.5px;line-height:1.3}
+.mq-g i{flex:none;font-style:normal;font-family:var(--mono);font-weight:600;color:var(--case);width:12px}
+.mq-g .z{font-size:11.5px}
+.mp-g{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start;margin-top:8px}
+.mp-r{padding:3px 0 4px 10px;border-top:1px solid var(--line);border-left:3px solid transparent;transition:border-color .3s,background-color .3s,opacity .3s}
+.mp-r:first-child{border-top:0}
+.mp-r.now{border-left-color:var(--track);background:var(--track-soft)}
+.mp-r.off{opacity:.45}
+.mp-r .chips.ab{align-items:center}
+.mp-r .chips.ab i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--case);margin:0 2px 0 4px}
+.mp-r .chips.ab i:first-child{margin-left:0}
+.mp-r .chips.ab button{min-width:34px;text-align:center}
+.mp-r .chips[hidden]{display:none}
+.mp-r:not(.off) .chips button:disabled{opacity:.4;border-style:dashed}
+.mp-r>b{display:flex;align-items:baseline;font-size:14px;line-height:1.25}
+.mp-r>b .nt{margin-left:auto;padding-left:8px;font-weight:500;font-size:12px;color:var(--track);text-align:right;opacity:0;transform:translateX(-8px);transition:opacity .35s,transform .35s}
+.mp-r>b .nt.on{opacity:1;transform:none}
+.mp-r>b .nt .zh{margin-left:4px;color:var(--track)}
+.mp-r>b .n{font-family:var(--mono);font-size:12px;color:var(--case);margin-right:6px}
+.mp-r>b .zh{font-weight:400;font-size:12.5px;color:var(--ink2);margin-left:6px}
+.mp-r .h{display:block;font-size:11.5px;line-height:1.3;color:var(--muted);margin-top:1px}
+.mp-r .chips{gap:4px;margin-top:4px}
+.mp-r .chips button{font-size:12.5px;line-height:1.25;border-radius:99px;padding:4px 10px;background:#fff;transition:background-color .2s,color .2s,border-color .2s,transform .12s}
+.mp-r .chips button:active{transform:scale(.94)}
+.mp-r .chips button .zh{font-size:11.5px;color:var(--ink2);margin-left:5px;transition:color .2s}
+.mp-r .chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mp-r .chips button[aria-pressed="true"] .zh{color:#D9D4C8}
+.mp-bar{display:flex;gap:10px;align-items:center;margin:0 0 8px;padding:6px 12px;background:var(--paper);border-radius:var(--rs);font-size:14px;line-height:1.3}
+.mp-bar .o{flex:1}
+.mp-bar .o .zh{font-size:12px;color:var(--ink2);margin-left:8px}
+.mp-bar .btn{padding:4px 12px;font-size:12.5px;white-space:nowrap}
+.mp-bar .o.tick{animation:mpTick .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes mpTick{0%{opacity:.2;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.mm-w{overflow-x:auto;padding:2px 2px 6px}
+.mm{display:flex;flex-direction:column;gap:6px;min-width:560px;padding-left:12px;border-left:2px solid var(--line)}
+.mm-i{display:flex;align-items:center;position:relative}
+.mm-i::before{content:"";position:absolute;left:-12px;top:50%;width:12px;border-top:2px solid var(--line);transition:border-color .35s}
+.mm-n{flex:none;border-radius:10px;padding:6px 9px;font-weight:600;font-size:12.5px;line-height:1.25;background:var(--paper2);width:92px;border:1.5px solid transparent;transition:opacity .35s,border-color .35s,background-color .35s}
+.mm-n.sub{background:#fff;border-color:var(--line);font-weight:500;font-size:11.5px;width:70px;padding:5px 7px}
+.mm-n .z{font-size:11px;margin-top:1px}
+.mm-k{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;margin-left:10px;padding-left:12px;border-left:2px solid var(--line)}
+.mm-l{display:flex;gap:5px;flex:1;min-width:0;margin-left:6px}
+.mm-t{flex:1 1 0;min-width:0;max-width:200px;border:1.5px solid var(--ink);border-radius:10px;padding:4px 7px;background:#fff;font-size:12.5px;line-height:1.25;transform-origin:left center;
+  transition:background-color .4s,border-color .4s,transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;transition-delay:var(--d,0ms)}
+.mm-t b{display:block;transition:color .4s;transition-delay:var(--d,0ms)}
+.mm-t .wk{font-family:var(--mono);font-size:10.5px;color:var(--muted);float:right;margin-left:5px}
+.mm-t .why{display:block;font-size:10px;letter-spacing:-.01em;line-height:1.25;color:#8E1B12;max-height:0;opacity:0;overflow:hidden;transition:max-height .4s,opacity .4s,margin .4s;transition-delay:var(--d,0ms)}
+.mm-t.out{background:#E9E6DE;border-color:#A9A396;border-style:dashed;transform:scale(.95)}
+.mm-t.out b{color:#4F4D47}
+.mm-t.out .why{max-height:44px;opacity:1;margin-top:1px}
+.mm-t.one{background:var(--track-soft);border-color:var(--track);box-shadow:inset 5px 0 0 var(--track),0 0 0 0 rgba(109,40,217,.45);animation:mpOne .9s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes mpOne{0%{transform:scale(1)}35%{transform:scale(1.08);box-shadow:inset 5px 0 0 var(--track),0 0 0 10px rgba(109,40,217,0)}100%{transform:scale(1);box-shadow:inset 5px 0 0 var(--track),0 0 0 0 rgba(109,40,217,0)}}
+.mm-i.dead>.mm-n{opacity:.5}
+.mm-i.hot::before{border-top-color:var(--track)}
+.mm-i.hot>.mm-n{border-color:var(--track);background:var(--track-soft)}
+details.rv summary .pc{grid-column:1;margin-top:8px}
+details.rv summary .pc table.t.src td:first-child{width:9%;font-weight:600}
+details.rv summary .pc table.t.src td{font-size:13.5px;line-height:1.4}
+details.rv .ans .btn{margin-top:10px}
+.mp-g>div{min-width:0}
+@media(max-width:980px){.mq{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-g{grid-template-columns:minmax(0,1fr)}.mq-h{display:block}.mq-a{margin-top:6px;text-align:left}.mq-g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.mm-t,.mm-t b,.mm-t .why,.mm-n,.mp-r,.mp-r .chips button,.mp-r>b .nt,.mq button{transition:none}.mm-t.one,.mp-bar .o.tick,.mq-p{animation:none}}
+
+/* ---- floating table: which test ---- */
+#ruleBtn{border:0;background:var(--court);color:#fff;border-radius:99px;padding:11px 18px;font-weight:600;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap;transition:transform .12s}
+#ruleBtn:hover{transform:translateY(-2px)}
+#ruleDr{position:fixed;z-index:50;right:20px;bottom:76px;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:5px solid var(--court)}
+#ruleDr h3{font-family:var(--disp);font-size:20px;margin:0 0 8px}
+#ruleDr table.t td,#ruleDr table.t th{white-space:normal;text-align:left;vertical-align:top;font-size:13px;line-height:1.35}
+#ruleDr table.t tr.g td{background:var(--court-soft);font-weight:600;font-size:13.5px}
+#ruleDr table.t td:last-child,#ruleDr table.t th:last-child{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--muted)}
+#ruleDr .z{font-size:12px}
+#ruleDr table.t tr.g td{font-family:var(--body);color:var(--ink);font-size:13.5px;white-space:normal}
+@media(max-width:600px){#ruleBtn{padding:9px 12px;font-size:13.5px}#ruleDr{right:12px;left:12px;width:auto;bottom:64px}}
+
+/* ---- 01 → 02: the lines that carry the argument; fold-out column notes in 03 ---- */
+.def.core{border-left:4px solid var(--case);padding:8px 12px;background:var(--case-soft);border-radius:0 var(--rs) var(--rs) 0;font-weight:600}
+.def.core .z{font-weight:400}
+.nx{margin:22px 0 0;font-family:var(--disp);font-weight:600;font-size:19px;line-height:1.3}
+.nx .z{font-size:.8em;margin-top:2px}
+details.gl{margin-top:10px;border:1px solid var(--jv-line);border-radius:var(--rs);background:#fff;padding:8px 12px}
+details.gl summary{cursor:pointer;font-weight:600;font-size:13.5px}
+details.gl table.t td{white-space:normal;text-align:left;vertical-align:top;font-size:13px;line-height:1.35}
+details.gl table.t td:first-child{width:24%;font-weight:600}
+
+/* ---- 03: the map opens the Jamovi window ---- */
+.mapg>h3{font-size:19px}
+.mapg>h3 .z{display:inline;margin-left:10px}
+.mp-bar .btn.go{padding:4px 14px;font-size:12.5px;white-space:nowrap}
+.mp-fb{margin:0 0 8px;padding:8px 12px;border-left:4px solid var(--case);background:var(--case-soft);border-radius:0 var(--rs) var(--rs) 0;font-size:14px;line-height:1.35;animation:mpTick .35s cubic-bezier(.2,.8,.2,1)}
+.mp-fb .zh{display:block;font-size:12.5px;color:var(--ink2)}
+[data-gated]{margin-top:14px}
+.rg{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.rgq{margin:12px 0 6px;font-size:15px;line-height:1.4}
+.rgq:first-child{margin-top:0}
+.rgr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;align-items:center;margin-top:6px}
+.rgr>b{font-family:var(--mono);font-weight:500;font-size:14px}
+.rg .chips button.ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.rgf{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.rgf .z{font-size:13px}
+[data-rgopen]{margin-top:14px}
+@media(max-width:600px){.rgr{grid-template-columns:minmax(0,1fr)}}
+.find{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--case);background:#fff;border-radius:0 var(--rs) var(--rs) 0;font-size:14.5px;line-height:1.4}
+.find b{display:block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+
+/* ---- 01, 02: the three numbers stay beside the sliders (between the figure and the controls) ---- */
+.board.live{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin-top:10px;border-bottom:1px solid var(--line)}
+.board.live>div{display:flex;flex-direction:column;gap:1px;padding:8px 10px 9px;border-bottom:0}
+.board.live>div b{font-size:14px}
+.board.live>div b .z{display:inline;margin-left:6px}
+.board.live>div em{order:2;font-size:clamp(20px,2.3vw,27px);line-height:1.15}
+.board.live>div span{order:3;font-size:12.5px;line-height:1.3}
+.board.live>div.mv{background:var(--case-soft);border-radius:var(--rs)}
+@media(max-width:600px){.board.live{grid-template-columns:1fr}}
+
+/* ---------- Week 13 additions ---------- */
+.row.tg{gap:8px;flex-wrap:wrap}
+.tgb{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-family:var(--mono);font-size:13.5px}
+.tgb[aria-pressed="true"]{border-color:var(--case);background:var(--case-soft);font-weight:600}
+#mrBtns .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+table.t.w6 td:first-child{width:14%;font-family:var(--body);font-weight:600}
+.row.pk{gap:6px;flex-wrap:wrap}
+.pkc{display:inline-block;font-family:var(--mono);font-size:13px;border:1.5px solid var(--line);border-radius:8px;padding:4px 9px;background:var(--card);color:var(--muted)}
+.pkc.on{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+table.t.steps td:first-child{width:24%;font-family:var(--body);font-weight:600}
+table.t.opt td:first-child{font-family:var(--body);font-weight:600;width:30%}
+table.t.opt td:last-child{font-family:var(--mono);font-size:12.5px;width:28%}
+table.t.wk td:first-child{width:11%}
+table.t.minp th,table.t.minp td{text-align:center}
+table.t.minp th:first-child,table.t.minp td:first-child{text-align:left}
+.h5{font-family:var(--disp);font-weight:600;font-size:17px;margin:22px 0 6px}
+.h5 .z{font-size:.8em;margin-top:2px}
+/* ---------- 00 · one scrolling flow in four acts ---------- */
+.fl-bar{position:sticky;top:56px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0 0 14px;padding:8px 0;background:color-mix(in srgb,var(--paper) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fl-bar li{min-width:0}
+.fl-bar button{width:100%;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:4px 10px 4px 6px;font-size:14px;color:var(--muted);text-align:left;line-height:1.2;transition:background .25s,color .25s,border-color .25s}
+.fl-bar button b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:500;background:var(--paper2);color:var(--ink2);transition:background .25s,color .25s}
+.fl-bar button span{font-family:"Noto Sans TC",var(--body);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fl-bar button em{display:block;font-style:normal;font-family:var(--body);font-size:11px;font-weight:400;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.fl-bar li.on button{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fl-bar li.on button b{background:var(--track-hi);color:var(--ink)}
+.fl-bar li.dn button{color:var(--ink);border-color:var(--ok)}
+.fl-bar li.dn button b{background:var(--ok);color:#fff;font-size:0}
+.fl-bar li.dn button b::after{content:"✓";font-size:13px}
+@media(max-width:900px){.fl-bar button em{display:none}}
+@media(max-width:600px){
+  .fl-bar{display:flex;justify-content:center;align-items:center;gap:14px;padding:9px 0}
+  .fl-bar button{width:auto;border:0;background:transparent;padding:0;gap:6px}
+  .fl-bar button span{display:none}
+  .fl-bar button b{width:12px;height:12px;font-size:0;background:var(--line)}
+  .fl-bar li.on button{background:transparent;color:var(--ink)}
+  .fl-bar li.on button b{width:16px;height:16px;background:var(--track)}
+  .fl-bar li.on button span{display:inline;font-size:13px;font-weight:700}
+  .fl-bar li.dn button b{background:var(--ok)}
+  .fl-bar li.dn button b::after{font-size:9px}
+}
+.fl{position:relative;padding-left:34px}
+.fl-rail{position:absolute;left:9px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.fl-rail i{display:block;width:100%;height:0;background:var(--track)}
+.act{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 24px;margin-top:22px}
+.act:first-of-type{margin-top:0}
+.act::before{content:attr(data-act);position:absolute;left:-36px;top:20px;width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--muted);transition:background .25s,border-color .25s,color .25s}
+.act.seen::before{background:var(--track);border-color:var(--track);color:#fff}
+.act>h3{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:-.01em;margin:6px 0 0;line-height:1.25}
+.act>h3 .z{font-size:.84em;margin-top:2px;letter-spacing:0}
+.act>h3.tk .z{margin-top:10px;font-family:"Noto Sans TC",var(--disp);font-weight:700;font-size:clamp(21px,2.5vw,30px);line-height:1.32;color:var(--ink);letter-spacing:-.01em}
+.l2.rqx{font-size:clamp(18px,1.9vw,22px);font-weight:700}
+.l2.rqx .e{display:block;margin-left:0;margin-top:2px}
+/* level 1: the key line */
+.kl{margin:16px 0 0;font-family:"Noto Sans TC",var(--disp);font-weight:700;font-size:clamp(21px,2.5vw,30px);line-height:1.32;letter-spacing:-.01em;max-width:34em}
+.kl .e{display:block;margin-top:6px;font-family:var(--body);font-weight:500;font-size:clamp(14px,1.3vw,16px);line-height:1.4;color:var(--ink2);letter-spacing:0}
+/* level 2: box labels and numbers */
+.l2{font-size:18px;font-weight:600;line-height:1.35;margin:0;font-family:"Noto Sans TC",var(--body)}
+.l2 .e{font-family:var(--body);font-weight:500;font-size:14px;color:var(--ink2);margin-left:8px}
+/* level 3: explanations */
+.l3{font-size:14px;line-height:1.5;color:var(--muted);margin:4px 0 0;font-family:"Noto Sans TC",var(--body)}
+.l3 .e{display:block;font-family:var(--body)}
+.l3 b{color:var(--ink2);font-weight:600}
+@media(max-width:600px){.fl{padding-left:24px}.fl-rail{left:4px}.act{padding:16px 14px 18px}.act::before{left:-26px;width:20px;height:20px;font-size:11px;top:16px}.act>h3{font-size:17px}.l2{font-size:16px}.l2 .e{font-size:13px;display:block;margin-left:0}.l3{font-size:13px}}
+/* act 1: the five boxes */
+.f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:20px;list-style:none;padding:0}
+.f5 li{position:relative;border:1.5px solid var(--ink);border-radius:var(--rs);padding:12px 12px 14px;background:var(--card);transition:border-color .35s,background .35s}
+.f5 li+li::before{content:"→";position:absolute;left:-19px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted)}
+.f5 .n,.st .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:13px;transition:background .35s,color .35s}
+.f5 .l2{margin-top:8px}
+.f5 .l2 .e{display:block;margin-left:0}
+@media(max-width:860px){.f5{grid-template-columns:minmax(0,1fr);gap:8px}.f5 li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 10px;padding:10px 12px}.f5 li+li::before{display:none}.f5 .n{grid-row:1 / span 2}.f5 .l2{margin-top:0}.f5 .l2 .e{display:inline;margin-left:8px}.f5 .l3{grid-column:2;margin-top:0}}
+.f5.k{gap:28px;margin-top:22px}
+.f5.k .l2{font-size:clamp(20px,2.05vw,26px);font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.f5.k .l2 .e{font-size:14px;font-weight:500;margin-top:2px}
+.f5.k li+li::before{left:-25px;font-size:24px;font-weight:700;color:var(--track)}
+@media(max-width:860px){.f5.k{gap:26px}.f5.k li+li::before{display:block;content:"↓";left:50%;top:-25px;transform:translateX(-50%);font-size:18px}.f5.k .l2{font-size:20px}}
+/* act 2: the boxes being filled */
+.st{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 20px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.st:first-of-type{margin-top:18px}
+.st .lab{display:flex;gap:10px;align-items:center}
+.st .lab .l2 .e{display:block;margin-left:0;font-size:12.5px}
+.st .kl{margin-top:0}
+@media(max-width:700px){.st{grid-template-columns:minmax(0,1fr)}}
+.op2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.op2>div{border:1.5px solid var(--ink);border-radius:var(--rs);padding:12px 14px}
+@media(max-width:700px){.op2{grid-template-columns:minmax(0,1fr)}}
+.stag{display:inline-flex;gap:8px;align-items:center;font-family:"Noto Sans TC",var(--body);font-size:13px;font-weight:600;color:var(--ink2)}
+.stag .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;font-weight:500}
+.stag .e{font-family:var(--body);font-weight:500;color:var(--muted)}
+/* act 3: the box branches */
+.brs{position:relative;margin:18px 0 0;padding:0 0 0 30px;list-style:none}
+.brs::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--ink);transform-origin:top;transition:transform .6s ease}
+.br{position:relative;padding:12px 0 12px 4px}
+.br+.br{border-top:1px solid var(--line)}
+.br::before{content:"";position:absolute;left:-22px;top:25px;width:18px;height:2px;background:var(--ink);transform-origin:left;transition:transform .4s ease .15s}
+.br .l2 .to{color:var(--track);margin:0 6px}
+.br .ex{margin-top:6px;padding-left:10px;border-left:3px solid var(--paper2)}
+.qt{margin:8px 0 0;padding:6px 12px;border-left:3px solid var(--track);background:var(--paper);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5;color:var(--ink);font-style:italic;max-width:72em}
+.qt cite{font-style:normal;font-weight:600;font-size:13px;color:var(--ink2);margin-left:8px;white-space:nowrap}
+.qt .zq{display:block;font-style:normal;font-family:"Noto Sans TC",var(--body);font-size:13px;color:var(--muted)}
+
+/* act 4: formula, two figures, one slider */
+.fx{margin-top:16px;padding:12px 16px;background:var(--paper);border-radius:var(--rs)}
+.fx p{margin:0}
+.fx .f0{font-size:18px;font-weight:700;font-family:"Noto Sans TC",var(--body);line-height:1.4}
+.fx .f1{font-size:17px;line-height:1.45;margin-top:4px;font-family:"Noto Sans TC",var(--body);font-variant-numeric:tabular-nums}
+.fx .f1 b{font-family:var(--mono);font-weight:500;font-size:.95em;white-space:nowrap}
+.fx .f1 .e{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:6px}
+@media(max-width:600px){.fx{padding:10px 12px}.fx .f0{font-size:15.5px}.fx .f1{font-size:14.5px}.fx .f1 .e{display:block;margin-left:0}}
+.c1blk{margin-top:12px}
+.c1g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.c1g{grid-template-columns:minmax(0,1fr)}}
+.c1f{border:1px solid var(--line);border-radius:var(--rs);padding:6px 10px 7px;min-width:0}
+.c1t{margin:0;font-weight:600;font-size:14px;line-height:1.3;font-family:"Noto Sans TC",var(--body)}
+.c1t .e{font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--ink2);margin-left:6px}
+.c1f .fig{margin-top:2px}
+.c1f .fig svg{max-width:none}
+.c1f .fig text{font-size:11.5px}
+.c1o{margin:2px 0 0;font-size:14px;line-height:1.3;font-family:"Noto Sans TC",var(--body);color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 18px}
+.c1o b{font-family:var(--mono);font-weight:500;font-size:18px;color:var(--ink);margin-left:4px}
+.c1o .e{font-family:var(--body);font-size:12px;color:var(--muted);margin-left:3px}
+.c1lg{display:inline-flex;gap:4px 6px;align-items:center;font-size:12.5px;color:var(--ink2);float:right;font-weight:400}
+.c1lg i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
+.c1s{display:grid;grid-template-columns:auto auto minmax(120px,1fr) auto 62px;gap:10px;align-items:center;margin-top:8px;font-size:14px;font-family:"Noto Sans TC",var(--body)}
+.c1s .t{font-weight:700}
+.c1s .t .e{font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--ink2);margin-left:6px}
+.c1s .end{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.c1s input[type=range]{width:100%;accent-color:var(--track)}
+.c1s output{font-family:var(--mono);font-size:15px;text-align:right}
+@media(max-width:760px){.c1s{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t o" "r r" "a b";gap:4px 10px}.c1s .t{grid-area:t}.c1s output{grid-area:o}.c1s input[type=range]{grid-area:r}.c1s .end.a{grid-area:a}.c1s .end.b{grid-area:b;text-align:right}.c1lg{float:none;display:flex;margin-top:2px}}
+.c1live{margin:6px 0 0;font-size:13.5px;line-height:1.35;font-family:"Noto Sans TC",var(--body);color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline}
+.c1live .e{font-family:var(--body);font-size:12px;color:var(--muted);margin-left:-12px}
+.c1live b{font-family:var(--mono);font-weight:500;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.kl.k2{transition:opacity .5s}
+.kl.k2.hold{opacity:0}
+/* after the flow: the two smaller cards */
+.fl-after{margin-top:34px}
+.fl-after .blk{padding:16px 18px;margin-top:12px}
+.fl-after .blk>h3{font-size:17px}
+.fl-after .def{font-size:13.5px;padding:8px 12px;margin-top:8px}
+.fl-after .nx{font-size:16px;margin-top:16px}
+/* reveal on scroll: only when the script is running and motion is allowed */
+.flj .rv{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .55s ease,border-color .35s ease}
+.flj .rv.d1{transition-delay:.18s}
+.flj .rv.d2{transition-delay:.36s}
+.flj .rv.in{opacity:1;transform:none}
+.flj .lt:not(.in){border-color:var(--line)}
+.flj .lt:not(.in) .n{background:var(--paper2);color:var(--muted)}
+.flj .f5 li:nth-child(2),.flj .f5 li:nth-child(2) .n{transition-delay:.18s}
+.flj .f5 li:nth-child(3),.flj .f5 li:nth-child(3) .n{transition-delay:.36s}
+.flj .f5 li:nth-child(4),.flj .f5 li:nth-child(4) .n{transition-delay:.54s}
+.flj .f5 li:nth-child(5),.flj .f5 li:nth-child(5) .n{transition-delay:.72s}
+.flj .brs:not(.in)::before{transform:scaleY(0)}
+.flj .br:not(.in)::before{transform:scaleX(0)}
+.flj .br>*{opacity:0;transition:opacity .5s ease .3s}
+.flj .br.in>*{opacity:1}
+@media print{.flj .rv,.flj .br>*{opacity:1!important;transform:none!important}.kl.k2.hold{opacity:1}}
+table.t.steps td .why{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.blk>.tag+h3{margin-top:6px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><div class="wk"><button type="button" id="wkBtn" aria-haspopup="true" aria-expanded="false" aria-controls="wkMenu">Wk13</button><div id="wkMenu" role="menu" hidden></div></div><nav class="stops" id="stops" aria-label="sections"></nav></div></header>
+
+<!-- ========== 00 ========== -->
+<section id="p0" class="pnl">
+  <div class="hero"><div class="wrap">
+    <div class="top">
+      <div class="big" aria-hidden="true">13</div>
+      <div><h1>Multiple regression · hierarchical regression<span class="z">多元迴歸・階層迴歸</span></h1></div>
+    </div>
+    <div class="track" id="track16" aria-label="16 weeks"></div><div class="track-cap"><span><b>W13</b> 多元迴歸・階層迴歸 · you are here</span><span><b>W16</b> Final: analyse + APA</span></div>
+    <div class="who"><input type="text" id="who" autocomplete="off" placeholder="Your name 你的姓名" aria-label="Your name"><span class="ok" id="whoOk"></span><button type="button" id="whoReset">New student 換人作答</button></div>
+  </div></div>
+  <div class="stage neutral"><div class="wrap">
+    <div class="sh"><div class="ix">00</div><div><h2>Recap · Reasons for choosing a test<span class="z">複習・選擇檢定的理據</span></h2></div>
+      <p class="key">From “which test” to “why this test”. A reason that holds names the other option and says why it was not chosen.<span class="z">由「選哪個檢定」到「為什麼選它」。站得住的理由，會說出另一個選項，以及為什麼沒有選它。</span></p></div>
+
+    <ol class="fl-bar" id="flBar" aria-label="Five steps 五個步驟">
+      <li><button type="button" data-go="1"><b>1</b><span>設計<em>Design</em></span></button></li>
+      <li><button type="button" data-go="2"><b>2</b><span>研究問題<em>Research question</em></span></button></li>
+      <li><button type="button" data-go="3"><b>3</b><span>選項<em>Options</em></span></button></li>
+      <li><button type="button" data-go="4"><b>4</b><span>選擇與理由<em>Choice and reason</em></span></button></li>
+      <li><button type="button" data-go="5"><b>5</b><span>另一個選項<em>The other option</em></span></button></li>
+    </ol>
+
+    <div class="fl" id="fl"><div class="fl-rail" aria-hidden="true"><i id="flFill"></i></div>
+
+    <!-- act 1 · the framework -->
+    <section class="act" data-act="1">
+      <span class="tag">The framework 架構</span>
+      <h3>How do you give a reason for your method?<span class="z">怎麼說出選擇方法的理由？</span></h3>
+      <ol class="f5 k">
+        <li class="lt rv"><span class="n">1</span><p class="l2">設計<span class="e">Design</span></p><p class="l3">量了誰、量幾次、組別怎麼形成<span class="e">Who, how many times, how the groups were formed</span></p></li>
+        <li class="lt rv"><span class="n">2</span><p class="l2">研究問題<span class="e">Research question</span></p><p class="l3">要估計或檢定什麼<span class="e">What to estimate or test</span></p></li>
+        <li class="lt rv"><span class="n">3</span><p class="l2">選項<span class="e">Options</span></p><p class="l3">至少兩個可以回答的方法<span class="e">At least two methods that could answer it</span></p></li>
+        <li class="lt rv"><span class="n">4</span><p class="l2">選擇與理由<span class="e">Choice and reason</span></p><p class="l3">選哪一個，它做了什麼<span class="e">Which one, and what it does</span></p></li>
+        <li class="lt rv"><span class="n">5</span><p class="l2">另一個選項<span class="e">The other option</span></p><p class="l3">為什麼不是它<span class="e">Why not that one</span></p></li>
+      </ol>
+    </section>
+
+    <!-- act 2 · boxes 1 to 3 -->
+    <section class="act" data-act="2">
+      <h3>t-test on change scores or ANCOVA?<span class="z">變化量的 t 檢定，還是共變數分析？</span></h3>
+      <div class="st lt rv" data-step="1"><div class="lab"><span class="n">1</span><p class="l2">設計<span class="e">Design</span></p></div>
+        <div><p class="l2">兩組、前後測<span class="e">Two groups, pre-test and post-test</span></p>
+          <p class="l3">增強式訓練：16 位球員隨機分到增強式組或對照組（各 8 人），訓練前後各測一次跳躍高度。<span class="e">Plyometric training: 16 players randomly allocated to a plyometric or a control group (8 + 8); jump height measured before and after.</span></p></div></div>
+      <div class="st lt rv" data-step="2"><div class="lab"><span class="n">2</span><p class="l2">研究問題<span class="e">Research question</span></p></div>
+        <div><p class="l2 rqx">增強式組是否比對照組進步得多？<span class="e">Does the plyometric group improve more than the control group?</span></p></div></div>
+      <div class="st lt rv" data-step="3"><div class="lab"><span class="n">3</span><p class="l2">選項<span class="e">Options</span></p></div>
+        <div><div class="op2">
+            <div><p class="l2">變化量的 t 檢定（第 5 週）<span class="e">t-test on change scores (Week 5)</span></p>
+              <p class="l3">用進步多少來比：每位球員後測減前測，再比較兩組的平均。<span class="e">Compares how much each player improved: post-test minus pre-test for each player, then the two group means.</span></p></div>
+            <div><p class="l2">共變數分析（第 9 週）<span class="e">ANCOVA (Week 9)</span></p>
+              <p class="l3">比較前測相同的球員，後測差多少。<span class="e">For players with the same pre-test, how far apart are the post-tests?</span></p></div></div>
+          <p class="l3" style="margin-top:10px">兩組、兩個時間點時，混合設計變異數分析（第 8 週）的 Time ✻ Group <i>F</i>，等於變化量的 <i>t</i> 的平方：<i>t</i> = 3.054，3.054² = 9.33，<i>p</i> 也相同。它是同一個檢定，所以只剩兩個選項。<span class="e">With two groups and two time points, the Time ✻ Group <i>F</i> of the mixed ANOVA (Week 8) equals the change-score <i>t</i> squared: <i>t</i> = 3.054, 3.054² = 9.33, with the same <i>p</i>. It is the same test, so only two options remain.</span></p></div></div>
+      <p class="kl rv">兩個方法都扣掉起點的差距，只差在扣多少。<span class="e">Both methods subtract the gap at the start. They differ in how much.</span></p>
+      <div class="fx rv d1" style="margin-top:12px" aria-live="off">
+        <p class="f0">兩組差異 = 後測平均之差 − 斜率 × 前測平均之差<span class="l3" style="display:block;font-weight:400;margin:0">difference between the groups = difference in post-test means − slope × difference in pre-test means</span></p>
+        <p class="f1">變化量（斜率固定 = 1）：<b>2.50 − 1 × (−0.50) = 3.00 cm</b><span class="e">change score: how much is subtracted is fixed</span></p>
+        <p class="f1">共變數分析（斜率由資料估計 = 1.11）：<b>2.50 − 1.11 × (−0.50) ≈ 3.05 cm</b><span class="e">ANCOVA: how much is subtracted is estimated from the data</span></p>
+        <p class="l3">增強式組減對照組，都是組平均：後測 42.00 與 39.50，前測 38.00 與 38.50。斜率：前測每高 1 公分，後測高幾公分。<span class="e">Plyometric minus control, all group means (post-test, then pre-test). Slope: how many cm the post-test rises for each 1 cm of pre-test.</span></p>
+      </div>
+    </section>
+
+    <!-- act 3 · box 4 branches -->
+    <section class="act" data-act="3" data-step="4">
+      <span class="stag"><span class="n">4</span>選擇與理由<span class="e">Choice and reason</span></span>
+      <h3 class="tk rv">Is the gap at the start chance, or does it have a cause?<span class="z">起點的差距，是運氣，還是有原因？</span></h3>
+      <p class="l3 rv d1" style="margin-top:8px">扣多少，要看這個差距是哪裡來的：運氣（隨機分組），還是有原因（組別本來就存在）。<span class="e">How much to subtract depends on where the gap comes from: chance (random allocation) or a cause (groups that already existed).</span></p>
+      <ol class="brs" id="flBrs">
+        <li class="br"><p class="l2">隨機分組<span class="to">→</span>差距是運氣<span class="to">→</span>共變數分析，看資料前就決定。<span class="e">Random allocation → the gap is chance → ANCOVA, decided before seeing the data.</span></p>
+          <p class="l3">兩個方法都不偏。共變數分析的斜率由資料估計，每位球員的後測預測得比較準，剩下的誤差比較小。<span class="e">Both methods are unbiased. ANCOVA estimates the slope from the data, so each player’s post-test is predicted more closely and the leftover error is smaller.</span></p>
+          <blockquote class="qt">“In randomized studies both methods are unbiased, but ANCOVA has more power.”<cite>Van Breukelen (2006)</cite><span class="zq">大意：隨機分組的研究裡，兩個方法都不偏，但共變數分析的檢定力（第 12 週）比較高。</span></blockquote>
+          <p class="l3 ex"><b>例 Example</b>　上面的增強式訓練研究：16 位球員隨機分到增強式組或對照組。<span class="e">The plyometric study above: 16 players randomly allocated to a plyometric or a control group.</span></p></li>
+        <li class="br"><p class="l2">組別本來就存在<span class="to">→</span>差距有原因<span class="to">→</span>沒有自動正確的方法，依研究問題選。<span class="e">The groups already existed → the gap has a cause → no method is automatically right; choose by the research question.</span></p>
+          <p class="l3">變化量問「從各自起點出發，哪組進步多」，它假設沒有訓練時兩組的差距會原樣留到後測。共變數分析問「前測相同的球員，哪組後測高」，它假設沒有訓練時差距會依斜率改變。只測一次前測，分不出哪個假設對。<span class="e">The change score asks “from each group’s own start, which group improved more?”; it assumes that without training the gap would stay as it is. ANCOVA asks “for players with the same pre-test, which group is higher at the post-test?”; it assumes that without training the gap would change by the slope. One pre-test cannot show which assumption holds.</span></p>
+          <p class="l3">報告寫明組別不是隨機形成，只描述組間差異，不說因果。<span class="e">Report that the groups were not randomly formed; describe a group difference, not a cause.</span></p>
+          <blockquote class="qt">“In nonrandomized studies with preexisting groups differing at baseline, the two methods cannot both be unbiased, and may contradict each other.”<cite>Van Breukelen (2006)</cite><span class="zq">大意：組別本來就存在、起點又不同的非隨機研究裡，兩個方法不可能同時不偏，而且可能互相矛盾。</span></blockquote>
+          <p class="l3 ex"><b>例 Example</b>　同一個研究，只有組別的形成方式不同：同一支籃球隊的甲組和乙組，水準本來就不同；乙組做增強式訓練，甲組照常訓練；訓練前後各測一次下蹲跳高度。<span class="e">The same study; only the way the groups were formed differs. One basketball programme with Division A (甲組) and Division B (乙組), whose level already differs; Division B does the plyometric training and Division A trains as usual; countermovement jump height measured before and after.</span></p></li>
+        <li class="br"><p class="l2">每人只測一次<span class="to">→</span>獨立樣本 t 檢定或單因子變異數分析（第 4、7 週）。<span class="e">Each person measured once → independent t-test or one-way ANOVA (Weeks 4 and 7).</span></p></li>
+      </ol>
+    </section>
+
+    <!-- act 4 · box 5 opens -->
+    <section class="act" data-act="4" data-step="5">
+      <span class="stag"><span class="n">5</span>另一個選項<span class="e">The other option</span></span>
+      <h3>Why can the two answers differ?<span class="z">為什麼兩個答案會不一樣？</span></h3>
+      <div class="c1blk rv" id="c1Blk">
+        <div class="c1g">
+          <div class="c1f"><p class="c1t">變化量的 t 檢定<span class="e">t-test on change scores</span></p>
+            <div class="fig"><svg id="c1Svg_chg" viewBox="0 0 500 176" role="img" aria-label="t-test on change scores: each player’s change, post-test minus pre-test, one column of dots per group, with each group’s mean and the gap between the two means"></svg></div>
+            <p class="c1o" id="c1Out_chg"></p></div>
+          <div class="c1f"><p class="c1t">共變數分析<span class="e">ANCOVA</span><span class="c1lg"><i style="background:var(--track)"></i>增強式組 Plyometric<i style="background:var(--ink2)"></i>對照組 Control</span></p>
+            <div class="fig"><svg id="c1Svg_est" viewBox="0 0 500 176" role="img" aria-label="ANCOVA: post-test against pre-test, one dot per player, two parallel lines with the slope estimated from the data, and the gap between the lines at the same pre-test"></svg></div>
+            <p class="c1o" id="c1Out_est"></p></div>
+        </div>
+        <p class="c1live" title="post-test difference − slope × pre-test difference">後測之差 − 斜率 × 前測之差：<span class="v">變化量 change score <b id="c1F1">2.50 − 1 × (−0.50) = 3.00 cm</b></span><span class="v">共變數分析 ANCOVA <b id="c1F2">2.50 − 1.11 × (−0.50) ≈ 3.05 cm</b></span></p>
+        <label class="c1s"><span class="t">兩組起點相差多少<span class="e">How far apart the two groups start</span></span><span class="end a">隨機分組 (0.5 cm)</span><input type="range" id="c1S" min="0.5" max="5" step="0.1" value="0.5" aria-label="兩組起點相差多少（公分） How far apart the two groups start, in cm"><span class="end b">甲組和乙組 (5.0 cm)</span><output id="c1So">0.5 cm</output></label>
+      </div>
+      <p class="kl k2" id="c1K2">起點差不多 → 答案差不多；起點差很遠 → 答案可以差很遠。<span class="e">Similar starting points → similar answers; starting points far apart → the answers can be far apart.</span></p>
+      <p class="l3" style="margin-top:8px">兩張圖是同一批 16 位球員，一點 = 一位球員。滑桿讓增強式組的起點變低：每位球員的前測和後測一起移動，所以沒有人的進步量改變。左圖不變；右圖的斜率每次由這些點重新估計。<span class="e">The same 16 players are in both figures; one dot = one player. The slider lowers the plyometric group’s starting point: each player’s pre-test and post-test move together, so nobody’s improvement changes. The left figure stays the same; on the right the slope is estimated again from the dots each time.</span></p>
+    </section>
+    </div>
+
+    <div class="fl-after">
+    <div class="blk"><span class="tag">Optional 選讀</span><h3>What counts as a good reason?<span class="z">什麼才算是好的理由？</span></h3>
+      <div class="tw"><table class="t src cmp wk"><thead><tr><th></th><th>Sentence in the method section 研究方法裡的句子</th><th>What it contains 它包含什麼</th></tr></thead><tbody>
+        <tr><td>Weak<span class="z">弱</span></td><td>We used ANCOVA because there were two groups, a pre-test and a post-test, and the 依變項（DV）was a number.</td><td>The design only. The same sentence fits both options.<span class="z">只有設計。同一句話套在兩個選項上都成立。</span></td></tr>
+        <tr><td>Strong<span class="z">強</span></td><td class="df">We used ANCOVA with the pre-test as the covariate, because players were randomly allocated and the pre-test predicts the post-test: ANCOVA estimates this slope instead of fixing it at 1. A t-test on change scores asks the same question and gave a similar estimate (3.00 and 3.05 cm).</td><td class="df">The design, what the method does, and the other option.<span class="z">設計、這個方法做了什麼，以及另一個選項。</span></td></tr></tbody></table></div>
+      <p class="nx">Choosing a method is choosing a model. ANCOVA is already a regression with two predictors: the group and the pre-test. Next: what happens with more predictors?<span class="z">選方法，就是選模型。共變數分析已經是有兩個預測變項的迴歸：組別和前測。接下來：預測變項更多時會怎樣？</span></p>
+    </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== 01 ========== -->
+<section id="p1" class="pnl" hidden><div class="stage ca"><div class="wrap">
+  <div class="sh"><div class="ix">01</div><div><h2>Multiple regression<span class="z">多元迴歸</span></h2></div>
+    <p class="key">The regression of Week 6 had one predictor. With two or more, the equation has the same shape, with one b for each predictor. Each b is read for people who are the same on the other predictors.<span class="z">第 6 週的迴歸只有一個預測變項。有兩個以上時，方程式的形狀相同，每個預測變項各有一個 b。每個 b 都要讀成：其他預測變項相同的人當中。</span></p></div>
+  <div class="blk"><h3>What predicts 3-km run time?<span class="z">什麼可以預測 3 公里跑步時間？</span></h3>
+    <p class="def">Endurance performance depends mainly on maximal oxygen uptake (VO₂max) and running economy (Joyner &amp; Coyle, 2008). The predictors are chosen from theory before the data are seen. The software does not choose them.<span class="z">耐力表現主要取決於最大攝氧量（VO₂max）與跑步經濟性（Joyner &amp; Coyle, 2008）。預測變項依理論、在看資料之前決定，不是由軟體挑。</span></p>
+    <p class="rq"><b>Research question 研究問題</b>Do VO₂max and running economy predict 3-km run time?<span class="z">最大攝氧量和跑步經濟性，能不能預測 3 公里跑步時間？</span></p>
+    <div class="tw"><table class="t src pico"><tbody>
+      <tr><td>Design 設計</td><td>40 trained runners · each measured once · no groups (demonstration data)<span class="z">40 位受過訓練的跑者・每人測一次・沒有分組（示範資料）</span></td></tr>
+      <tr><td>依變項（DV）<span class="z">outcome variable</span></td><td><b>Run3km_s</b>: 3-km run time (s). In Jamovi it goes under <b>Dependent Variable</b>.<span class="z"><b>Run3km_s</b>：3 公里跑步時間（秒）。在 Jamovi 放 <b>Dependent Variable</b>。</span></td></tr>
+      <tr><td>Predictors<span class="z">預測變項（自變項 IV）</span></td><td><b>VO2max</b>: the most oxygen the runner can use in a minute (ml·kg⁻¹·min⁻¹). <b>RunEcon</b>, running economy: the oxygen used to run 1 km (ml·kg⁻¹·km⁻¹); lower = more economical. Both are numbers: in Jamovi they go under <b>Covariates</b>.<span class="z"><b>VO2max</b>：跑者每分鐘最多能用的氧氣量。<b>RunEcon</b>，跑步經濟性：跑 1 公里用掉的氧氣量；越低越省力。兩個都是數值：在 Jamovi 放 <b>Covariates</b>。</span></td></tr>
+      <tr><td>Also measured<span class="z">另外也量了</span></td><td><b>WeeklyKm</b>: training distance per week (km). <b>Age</b> (years).<span class="z"><b>WeeklyKm</b>：每週訓練距離（公里）。<b>Age</b>：年齡。</span></td></tr></tbody></table></div>
+  </div>
+  <div class="blk"><h3>One predictor or several: what changes?<span class="z">一個預測變項和多個預測變項，差在哪裡？</span></h3>
+    <div class="tw"><table class="t src cmp w6"><thead><tr><th></th><th>Week 6 · regression, one predictor<span class="z">第 6 週・迴歸，一個預測變項</span></th><th>This week · multiple regression<span class="z">本週・多元迴歸，多個預測變項</span></th></tr></thead><tbody>
+      <tr><td>Shape 形狀</td><td>ŷ = a + b × X</td><td class="df">ŷ = a + b₁ × X₁ + b₂ × X₂</td></tr>
+      <tr><td>Study 研究</td><td>12 runners · X = distance in the 12-minute run (km) · 依變項（DV）= VO₂max<span class="z">12 位跑者・X = 12 分鐘跑的距離（公里）・依變項（DV）= 最大攝氧量</span></td><td class="df">40 runners · X₁ = VO2max, X₂ = RunEcon · 依變項（DV）= 3-km run time (s)<span class="z">40 位跑者・X₁ = 最大攝氧量，X₂ = 跑步經濟性・依變項（DV）= 3 公里時間（秒）</span></td></tr>
+      <tr><td>Equation 方程式</td><td>predicted VO₂max = 13.30 + 12.08 × distance<span class="z">預測的最大攝氧量 = 13.30 + 12.08 × 距離</span></td><td class="df">predicted 3-km time = 501.53 − 4.494 × VO2max + 2.348 × RunEcon<span class="z">預測的 3 公里時間 = 501.53 − 4.494 × 最大攝氧量 + 2.348 × 跑步經濟性</span></td></tr>
+      <tr><td><i>R</i>²</td><td>.52</td><td class="df">.70</td></tr></tbody></table></div>
+    <p class="def"><b>ŷ</b>: the predicted Y. <b>a</b> (Jamovi: Intercept): the predicted Y when every predictor is 0; it only positions the line. <b>b</b> (Jamovi: Estimate): the change in Y for one more unit of that predictor, for people who are the same on the other predictors. <b><i>R</i>²</b>: the share of the differences in Y between people that goes with the predictors together. <b>Explanatory power</b>: the share of the differences in 3-km time that goes with the predictors, that is, <i>R</i>². In Week 6 VO₂max was the 依變項（DV）; this week it is a predictor.<span class="z"><b>ŷ</b>：預測的 Y。<b>a</b>（Jamovi：Intercept）：每個預測變項都是 0 時的預測 Y；它只決定線的位置。<b>b</b>（Jamovi：Estimate）：其他預測變項相同的人當中，這個預測變項多一個單位，Y 的變化。<b>R²</b>：Y 在人與人之間的差異，有多少比例跟著這些預測變項一起變。<b>解釋力</b>（explanatory power）：3 公里時間的差異，有多少比例跟著預測變項一起變，也就是 R²。第 6 週最大攝氧量是依變項（DV）；本週它是預測變項。</span></p>
+    <div class="row" id="mrBtns" style="margin-top:14px"><button class="btn ghost" type="button" data-mrp="VO2max">Regression: VO2max</button><button class="btn ghost" type="button" data-mrp="VO2max,RunEcon">Multiple regression: VO2max + RunEcon</button><button class="btn ghost" type="button" data-mrp="Age,WeeklyKm">Multiple regression: Age + WeeklyKm</button></div>
+    <div class="row tg" id="mrTg" style="margin-top:6px"></div>
+    <div class="fig"><svg id="mrSvg" viewBox="0 0 640 360" role="img" aria-label="Observed 3-km time against the time predicted by the model, one dot per runner"></svg><p class="cap">One dot = one runner. Across: the time the model predicts. Up: the time the runner ran. The vertical gap from a dot to the diagonal line is the residual (observed − predicted). The diagonal line is “predicted = observed”, not the regression line, so it does not move when you press a button.<span class="z">一點 = 一位跑者。橫軸：模型預測的時間。縱軸：實際跑出的時間。點到斜線的垂直距離是殘差（實際 − 預測）。斜線是「預測 = 實際」，不是迴歸線，所以按任何按鈕都不會動。</span></p></div>
+    <div class="board three live" id="mrOut"></div>
+    <div class="tw" style="margin-top:12px"><table class="t" id="mrTab"></table></div>
+    <div class="calc" id="mrCalc"></div>
+    <p class="def core">The shape is the same as in Week 6. Each extra predictor adds one b, and every b is read “for runners who are the same on the other predictors”.<span class="z">形狀和第 6 週相同。每多一個預測變項就多一個 b；每個 b 都要讀成「其他預測變項相同的跑者當中」。</span></p>
+  </div>
+  <div class="blk"><h3>How do you read the output of a multiple regression?<span class="z">多元迴歸的輸出怎麼讀？</span></h3>
+    <p class="sm" style="margin-top:0">Model: VO2max + RunEcon, in the order of an APA report.<span class="z">模型：VO2max + RunEcon，依 APA 報告的順序。</span></p>
+    <div class="tw"><table class="t src kn"><thead><tr><th>Number 數字</th><th>The question it answers 它回答的問題</th><th>This model 這個模型</th></tr></thead><tbody>
+      <tr><td><i>F</i>(df1, df2), <i>p</i></td><td>H₀: every b = 0, a flat line: the predicted time is the same whatever the predictors. H₁: at least one b ≠ 0. <i>F</i> = the variance the model explains ÷ the leftover error, each per degree of freedom; near 1 = no better than a flat line. <i>p</i>: if H₀ were true, the chance of an <i>F</i> this large or larger. df1 = predictors; df2 = runners − predictors − 1.<span class="z">H₀：每個 b 都是 0，也就是一條平線：不管預測變項是多少，預測的時間都一樣。H₁：至少有一個 b 不是 0。F = 模型解釋的變異 ÷ 剩下的誤差（各自除以自由度）；接近 1 = 不比平線好。p：如果 H₀ 是真的，出現這麼大或更大的 F 的機率。df1 = 預測變項的數目；df2 = 跑者人數 − 預測變項數 − 1。</span></td><td><i>F</i>(2, 37) = 43.05, <i>p</i> &lt; .001<span class="z">模型解釋的變異，大約是剩下誤差的 43 倍；df2 = 40 − 2 − 1 = 37</span></td></tr>
+      <tr class="today"><td><i>R</i>²</td><td>The effect size of the model: the share of the differences in 3-km time that goes with the predictors. Small · medium · large: .02 · .13 · .26 (Cohen, 1988).<span class="z">模型的效果量：3 公里時間的差異，有多少比例跟著這些預測變項。小・中・大：.02・.13・.26。</span></td><td><i>R</i>² = .70</td></tr>
+      <tr><td><i>b</i>, 95% CI</td><td>The slope of one predictor in its own unit: how large the effect is and in which direction, with the range of values the data fit.<span class="z">一個預測變項的斜率，用原來的單位：效果多大、往哪個方向，以及和資料相容的範圍。</span></td><td>VO2max: −4.49 s [−5.99, −3.00]<br>RunEcon: 2.35 s [1.65, 3.05]</td></tr>
+      <tr><td>β<span class="z">標準化係數 · Stand. Estimate</span></td><td><i>b</i> in SD units: how many SDs Y changes for one SD of the predictor. It compares predictors that have different units.<span class="z">以標準差為單位的 b：預測變項多一個標準差，Y 變化幾個標準差。用來比較單位不同的預測變項。</span></td><td>VO2max: −0.55<br>RunEcon: 0.61<span class="z">about equally strong 強度差不多</span></td></tr>
+      <tr><td>Adjusted <i>R</i>²<span class="z">調整後 R²</span></td><td><i>R</i>² never falls when a predictor is added. Adjusted <i>R</i>² falls when a predictor that does not help is added. The APA sentence reports <i>R</i>²; with many predictors and few people, the table also gives adjusted <i>R</i>².<span class="z">加入任何預測變項，R² 都只升不降。加入沒有用的預測變項時，調整後 R² 會下降。APA 句子報 R²；預測變項多、人數少時，表格裡加報調整後 R²。</span></td><td>.68</td></tr>
+      <tr><td>VIF<span class="z">變異數膨脹因子</span></td><td>How much a predictor overlaps with the other predictors. 1 = no overlap. Above 5: the b of that predictor is unstable (James et al., 2021).<span class="z">一個預測變項和其他預測變項重疊多少。1 = 沒有重疊。超過 5：這個預測變項的 b 不穩定。</span></td><td>1.00</td></tr></tbody></table></div>
+    <p class="sm">The sign of b is kept in a report: negative = Y goes down as the predictor goes up. A higher VO2max goes with a shorter time; a higher oxygen cost goes with a longer time.<span class="z">報告裡保留 b 的正負號：負 = 預測變項越高，Y 越低。VO2max 越高，時間越短；耗氧越多，時間越長。</span></p>
+    <p class="sm">Residuals (observed − predicted): their overall size is already summed up in <i>R</i>². What to check is their shape, with the Q-Q plot of residuals in Jamovi (points close to the line = close to normal), and whether one runner is far from the others. A high <i>R</i>² does not mean every runner is predicted well.<span class="z">殘差（實際 − 預測）：整體大小已經總結在 R² 裡。要檢查的是形狀，用 Jamovi 的殘差 Q-Q 圖（點貼近直線 = 接近常態），以及有沒有一位跑者遠離其他人。R² 高，不代表每位跑者都預測得準。</span></p>
+  </div>
+  <div class="blk"><span class="tag">Decide 決定</span><h3>Two models put together: what happens to R²?<span class="z">兩個模型合在一起，R² 會怎樣？</span></h3>
+    <div class="tw"><table class="t src"><thead><tr><th>Predictors in the model 模型裡的預測變項</th><th><i>R</i>²</th></tr></thead><tbody>
+      <tr><td>Age + WeeklyKm</td><td>.30</td></tr>
+      <tr><td>VO2max + RunEcon</td><td>.70</td></tr>
+      <tr><td>Age + WeeklyKm + VO2max + RunEcon</td><td>?</td></tr></tbody></table></div>
+    <div id="d_1a"></div></div>
+  <p class="nx">Next: how much explanatory power does one set of predictors add beyond the other set?<span class="z">接下來：一組預測變項，在另一組之外，多了多少解釋力？</span></p>
+</div></div></section>
+
+<!-- ========== 02 ========== -->
+<section id="p2" class="pnl" hidden><div class="stage cb"><div class="wrap">
+  <div class="sh"><div class="ix">02</div><div><h2>Hierarchical regression<span class="z">階層迴歸</span></h2></div>
+    <p class="key">The same multiple regression, entered in blocks. The research question sets the order before the data. ΔR² says how much explanatory power a block adds beyond the block entered before it.<span class="z">同樣是多元迴歸，分成幾個區塊放進去。順序由研究問題在看資料之前決定。ΔR² 說的是：一個區塊，在先放的區塊之外，多了多少解釋力。</span></p></div>
+  <div class="blk"><h3>How much explanatory power do the laboratory measures add?<span class="z">實驗室的測量，多了多少解釋力？</span></h3>
+    <p class="rq"><b>Research question 研究問題</b>After age and weekly distance, do VO₂max and running economy add explanatory power for 3-km run time?<span class="z">在年齡和每週訓練距離之外，最大攝氧量和跑步經濟性，能不能增加對 3 公里跑步時間的解釋力？</span></p>
+    <p class="sm" style="margin-top:0">Age and weekly distance were measured by questionnaire. VO₂max and running economy were measured in the laboratory.<span class="z">年齡和每週訓練距離是問卷測的。最大攝氧量和跑步經濟性是實驗室測的。</span></p>
+    <h5 class="h5">First: all four predictors in one multiple regression<span class="z">先試：四個預測變項一起放進一個多元迴歸</span></h5>
+    <div class="tw"><table class="t"><thead><tr><th>Predictor 預測變項</th><th>b</th><th>95% CI</th><th>p</th></tr></thead><tbody>
+      <tr><td>Age</td><td>0.54</td><td>[−1.71, 2.79]</td><td>.631</td></tr>
+      <tr><td>WeeklyKm</td><td>−0.55</td><td>[−1.26, 0.17]</td><td>.129</td></tr>
+      <tr><td>VO2max</td><td>−3.72</td><td>[−5.54, −1.91]</td><td>&lt; .001</td></tr>
+      <tr><td>RunEcon</td><td>2.25</td><td>[1.53, 2.98]</td><td>&lt; .001</td></tr></tbody></table></div>
+    <div class="calc"><i>R</i>² = .72, <i>F</i>(4, 35) = 22.54, <i>p</i> &lt; .001<span class="z">四個預測變項合起來；df2 = 40 − 4 − 1 = 35</span></div>
+    <p class="def">This answers: how much do the four predictors explain together (72%), and what is each b when the other three are the same. It does not answer the research question: how much explanatory power one set adds beyond the other set. The part that the two sets share is not given to either set.<span class="z">這個分析回答的是：四個預測變項合起來解釋多少（72%），以及其他三個相同時每個 b 是多少。它沒有回答研究問題：一組在另一組之外，多了多少解釋力。兩組重疊的那一部分，不會分給任何一邊。</span></p>
+    <h5 class="h5">Then: the same four predictors in two blocks<span class="z">再做：同樣四個預測變項，分成兩個區塊</span></h5>
+    <p class="def" style="margin-top:0">You could simply subtract: .72 − .30 = .42. But a subtraction done by hand has no test: it does not say whether .42 could be chance. Hierarchical regression gives ΔR² together with its <i>F</i> test.<span class="z">可以直接相減：.72 − .30 = .42。但自己相減沒有檢定：看不出 .42 會不會只是碰巧。階層迴歸把 ΔR² 和它的 F 檢定一起算出來。</span></p>
+    <div class="tw"><table class="t src kn"><thead><tr><th>Block 區塊</th><th>Predictors 預測變項</th><th><i>R</i>²</th></tr></thead><tbody>
+      <tr><td>Block 1 · measured by questionnaire<span class="z">區塊 1・問卷測的</span></td><td>Age, WeeklyKm</td><td>.30</td></tr>
+      <tr class="today"><td>Block 2 · measured in the laboratory<span class="z">區塊 2・實驗室測的</span></td><td>Age, WeeklyKm + VO2max, RunEcon</td><td>.72</td></tr></tbody></table></div>
+    <div class="fig"><svg id="hrSvg" viewBox="0 0 640 120" role="img" aria-label="Share of the variation in 3-km time: 30 percent block 1, 42 percent added by block 2, 28 percent not explained">
+      <rect x="20" y="34" width="180" height="40" fill="var(--ink2)"/><rect x="200" y="34" width="252" height="40" fill="var(--track)"/><rect x="452" y="34" width="168" height="40" fill="var(--paper2)" stroke="var(--line)"/>
+      <text x="110" y="59" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">Block 1 · .30</text><text x="326" y="59" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:600">added by Block 2 · ΔR² = .42</text><text x="536" y="59" text-anchor="middle" style="font-size:13px">not explained · .28</text>
+      <text x="20" y="24" style="font-size:12px">0</text><text x="452" y="24" text-anchor="middle" style="font-size:12px">R² = .72</text><text x="620" y="24" text-anchor="end" style="font-size:12px">1</text>
+      <text x="320" y="100" text-anchor="middle">share of the differences in 3-km run time between the 40 runners</text></svg><p class="cap">The whole bar = all the differences in 3-km time between runners. The block entered first takes the part the two sets share; the block entered second counts only the explanatory power it adds.<span class="z">整條 = 跑者之間 3 公里時間的全部差異。先放的區塊拿走兩組重疊的部分；後放的區塊只算它多出來的解釋力。</span></p></div>
+    <div class="calc">Δ<i>R</i>² = <i>R</i>² of the model with the set − <i>R</i>² of the model without it = .72 − .30 = .42 · <i>F</i>(2, 35) = 26.12, <i>p</i> &lt; .001<span class="z">ΔR² = 有這一組的模型的 R² − 沒有這一組的模型的 R²</span></div>
+    <p class="def"><b>Δ<i>R</i>²</b> (R² change): the extra share of the differences in Y that the new block explains. It is an effect size. Its <b><i>F</i></b> is the test: does the model with the new block predict better than the model without it? df1 = predictors added = 2; df2 = runners − all predictors − 1 = 40 − 4 − 1 = 35. Report both.<span class="z"><b>ΔR²</b>（R² 的變化）：新的區塊多解釋了 Y 的差異的多少比例。它是效果量。它的 <b>F</b> 是檢定：加了新區塊的模型，是否比沒加的預測得好？df1 = 新加入的預測變項數 = 2；df2 = 跑者人數 − 全部預測變項數 − 1 = 40 − 4 − 1 = 35。兩個都要報告。</span></p>
+    <div class="tw" style="margin-top:12px"><table class="t src"><thead><tr><th>Order of entry 放入順序</th><th>Block 1</th><th>Block 2</th><th>Final <i>R</i>² 最後的 R²</th></tr></thead><tbody>
+      <tr><td>This page 這一頁</td><td>Age, WeeklyKm · <i>R</i>² = .30</td><td>+ VO2max, RunEcon · Δ<i>R</i>² = .42, <i>p</i> &lt; .001</td><td>.72</td></tr>
+      <tr><td>The other order 倒過來的順序</td><td>VO2max, RunEcon · <i>R</i>² = .70</td><td>+ Age, WeeklyKm · Δ<i>R</i>² = .02, <i>p</i> = .283</td><td>.72</td></tr></tbody></table></div>
+    <p class="sm">The order comes from the research question, and it is decided before the data.<span class="z">順序由研究問題決定，而且在看資料之前就定好。</span></p>
+    <div class="tw" style="margin-top:12px"><table class="t src"><thead><tr><th>b for WeeklyKm</th><th>Block 1 only 只有區塊 1</th><th>With Block 2 加入區塊 2</th></tr></thead><tbody>
+      <tr><td>b, <i>p</i></td><td>−1.71 s per km, <i>p</i> &lt; .001</td><td>−0.55 s per km, <i>p</i> = .129</td></tr></tbody></table></div>
+    <p class="sm">Runners who train more also have a higher VO2max (correlation <i>r</i> = .56). Once VO2max is in the model, little is left for WeeklyKm to predict. Whether training distance works through VO2max is a mediation question: it needs its own analysis and cannot be read from this table.<span class="z">訓練量大的跑者，VO2max 也比較高（相關 r = .56）。VO2max 進了模型，WeeklyKm 能預測的就所剩不多。「訓練距離是不是透過 VO2max 起作用」是中介的問題：要另外分析，不能從這張表讀出來。</span></p>
+    <p class="def core">Hierarchical regression = multiple regression + an order set by the research question + ΔR² and its test. To know how much explanatory power a set adds, subtract the R² of the model without that set.<span class="z">階層迴歸 = 多元迴歸 + 由研究問題決定的順序 + ΔR² 和它的檢定。想知道一組多了多少解釋力，就減去沒有那一組的模型的 R²。</span></p>
+  </div>
+  <div class="blk"><span class="tag">Decide 決定</span><h3>Which number answers the research question?<span class="z">哪一個數字回答研究問題？</span></h3>
+    <div class="tw"><table class="t src"><thead><tr><th>Number 數字</th><th>Where it comes from 從哪裡來</th></tr></thead><tbody>
+      <tr><td><i>R</i>² = .30</td><td>Age + WeeklyKm</td></tr>
+      <tr><td><i>R</i>² = .70</td><td>VO2max + RunEcon</td></tr>
+      <tr><td><i>R</i>² = .72</td><td>All four predictors<span class="z">四個一起</span></td></tr>
+      <tr><td>Δ<i>R</i>² = .42</td><td>.72 − .30</td></tr></tbody></table></div>
+    <div id="d_2a"></div></div>
+  <p class="sm" style="margin-top:18px">When the 依變項（DV）is a category (injured or not injured), the tool is logistic regression. Choosing the predictors works the same way.<span class="z">依變項（DV）是類別時（受傷或沒受傷），工具是邏輯斯迴歸。選預測變項的道理相同。</span></p>
+</div></div></section>
+
+<!-- ========== 03 ========== -->
+<section id="p3" class="pnl" hidden><div class="stage neutral"><div class="wrap">
+  <div class="sh"><div class="ix">03</div><div><h2>Jamovi<span class="z">Jamovi 操作</span></h2></div>
+    <p class="key">The same numbers in Jamovi.<span class="z">同樣的數字，在 Jamovi 裡。</span></p></div>
+  <p class="wait" data-wait="d1_r2,d2_number">Jamovi opens after you press “Decide” in 01 and in 02.<span class="z">在 01 和 02 各按一次「決定」之後，這裡才會打開。</span></p>
+  <div data-after="d1_r2,d2_number" hidden>
+    <div class="tabs" role="tablist" data-tabs="t3" style="margin-top:8px">
+      <button role="tab" data-t="t3a"><span class="lb">Multiple regression <span class="zh">多元迴歸</span></span></button><button role="tab" data-t="t3b"><span class="lb">Hierarchical regression <span class="zh">階層迴歸</span></span></button></div>
+
+    <div id="t3a" class="tp">
+      <div class="blk rqb"><p class="rq"><b><span class="qn">Q3.1</span>Research question 研究問題</b>Do VO₂max and running economy predict 3-km run time?<span class="z">最大攝氧量和跑步經濟性，能不能預測 3 公里跑步時間？</span></p><p class="sm" style="margin-top:0">Run3km_s = 3-km run time (s). VO2max = the most oxygen the runner can use in a minute (ml·kg⁻¹·min⁻¹). RunEcon = the oxygen used to run 1 km (ml·kg⁻¹·km⁻¹).<span class="z">Run3km_s = 3 公里跑步時間（秒）。VO2max = 每分鐘最多能用的氧氣量。RunEcon = 跑 1 公里用掉的氧氣量。</span></p>
+        <div class="rg" data-rg="g31" data-dv="Run3km_s" data-vars="Age,WeeklyKm,VO2max,RunEcon,Run3km_s" data-pred="VO2max,RunEcon"></div></div>
+      <div data-rgopen="g31" hidden>
+      <p class="def" style="margin:0 0 10px">Continuous predictors go under <b>Covariates</b>; categorical predictors go under <b>Factors</b>. Jamovi has no box called Predictors, because regression, ANOVA and ANCOVA use the same model names.<span class="z">連續的預測變項放 Covariates，類別的放 Factors。Jamovi 沒有 Predictors 這一格，因為迴歸、變異數分析和共變數分析用同一套模型名稱。</span></p>
+      <p class="find"><b>Numbers to find 要找的數字</b>R²: the effect size of the model. For VO2max: b (Estimate) with its 95% CI, and β (Stand. Estimate).<span class="z">R²：模型的效果量。VO2max 的 b（Estimate）和它的 95% 信賴區間，以及 β（Stand. Estimate）。</span></p>
+      <div class="file">W13_Runners_Demo_Data_2026.csv <em>示範資料</em></div>
+      <div class="jw" data-num="n1_m">
+        <div class="jw-bar"><span class="dots"><i></i><i></i><i></i></span><span class="path"><span>Analyses › Regression ›</span> Linear Regression</span></div>
+        <div class="jw-body stack">
+          <div class="jw-opts"><div class="vmap" data-vars="ID:n,Age:c,WeeklyKm:c,VO2max:c,RunEcon:c,Run3km_s:c" data-boxes="Dependent Variable|Run3km_s;Covariates|VO2max,RunEcon"></div>
+            <ol class="do"><li>Model Fit: keep <b>R</b> and <b>R²</b>, tick <b>Adjusted R²</b> and <b>F test</b></li><li>Model Coefficients: under Estimate tick <b>Confidence interval</b>; tick <b>Standardized estimate</b> (Jamovi’s name for β · 就是 β)</li><li>Assumption Checks: tick <b>Collinearity statistics</b> and <b>Q-Q plot of residuals</b></li></ol></div>
+          <div class="jw-res"><h5>Model Fit Measures</h5><div class="tw"><table class="t"><thead><tr><th>Model</th><th>R</th><th>R²</th><th>Adjusted R²</th><th>F</th><th>df1</th><th>df2</th><th>p</th></tr></thead>
+            <tbody><tr class="go"><td>1</td><td>0.836</td><td data-in="r2"></td><td>0.683</td><td>43.0</td><td>2</td><td>37</td><td>&lt; .001</td></tr></tbody></table></div>
+            <h5 style="margin-top:12px">Model Coefficients – Run3km_s</h5><div class="tw"><table class="t"><thead><tr><th>Predictor</th><th>Estimate</th><th>SE</th><th>Lower</th><th>Upper</th><th>t</th><th>p</th><th>Stand. Estimate</th></tr></thead>
+            <tbody><tr class="dim"><td>Intercept</td><td>502</td><td>82.6</td><td>334</td><td>669</td><td>6.07</td><td>&lt; .001</td><td></td></tr>
+            <tr class="go"><td>VO2max</td><td data-in="b"></td><td>0.740</td><td data-in="lo"></td><td data-in="hi"></td><td>−6.08</td><td>&lt; .001</td><td data-in="beta"></td></tr>
+            <tr><td>RunEcon</td><td>2.35</td><td>0.347</td><td>1.65</td><td>3.05</td><td>6.77</td><td>&lt; .001</td><td>0.611</td></tr></tbody></table></div>
+            <h5 style="margin-top:12px">Collinearity Statistics</h5><div class="tw"><table class="t"><thead><tr><th></th><th>VIF</th><th>Tolerance</th></tr></thead><tbody><tr><td>VO2max</td><td>1.00</td><td>0.999</td></tr><tr><td>RunEcon</td><td>1.00</td><td>0.999</td></tr></tbody></table></div>
+            <p class="jw-note">Lower and Upper = the 95% confidence interval of Estimate. Jamovi shows three significant digits: type the numbers as it shows them. Lower、Upper = Estimate 的 95% 信賴區間。Jamovi 顯示三位有效數字：照它顯示的數字輸入。</p>
+            <details class="gl"><summary>What each column means 每一欄的意思</summary><div class="tw"><table class="t"><tbody><tr><td>R</td><td>The correlation between the observed and the predicted 3-km time.<span class="z">實際時間和預測時間的相關。</span></td></tr><tr><td>R²</td><td>R squared: the share of the differences in 3-km time that goes with the predictors together. The effect size of the model.<span class="z">R 的平方：3 公里時間的差異有多少比例跟著這些預測變項。模型的效果量。</span></td></tr><tr><td>Adjusted R²</td><td>R² lowered for the number of predictors.<span class="z">依預測變項數目往下修正的 R²。</span></td></tr><tr><td>F · df1 · df2 · p</td><td>The test of the whole model. df1 = predictors = 2; df2 = runners − predictors − 1 = 40 − 2 − 1 = 37. p: if no predictor were related to Y (H₀), how rare an F like this is.<span class="z">整個模型的檢定。df1 = 預測變項數 = 2；df2 = 跑者人數 − 預測變項數 − 1 = 37。p：如果沒有任何預測變項和 Y 有關（H₀），這樣的 F 有多少見。</span></td></tr><tr><td>Intercept</td><td>The predicted time when every predictor is 0. No runner has a VO2max of 0, so it only positions the line; do not interpret it.<span class="z">每個預測變項都是 0 時的預測時間。沒有跑者的 VO2max 是 0，所以它只決定位置，不要解讀。</span></td></tr><tr><td>Estimate</td><td>b: the change in 3-km time (s) for one more unit of this predictor, with the other predictor held the same.<span class="z">b：另一個預測變項不變時，這個預測變項多一個單位，3 公里時間（秒）的變化。</span></td></tr><tr><td>SE</td><td>Standard error: how much b would change from one sample of runners to the next.<span class="z">標準誤：換一批跑者，b 會變動多少。</span></td></tr><tr><td>Lower · Upper</td><td>The two ends of the 95% confidence interval of b.<span class="z">b 的 95% 信賴區間的兩端。</span></td></tr><tr><td>t · p</td><td>t = Estimate ÷ SE. p: if this b were 0 (H₀), how rare a t like this is.<span class="z">t = Estimate ÷ SE。p：如果這個 b 是 0（H₀），這樣的 t 有多少見。</span></td></tr><tr><td>Stand. Estimate</td><td>β: b in SD units, for comparing predictors that have different units.<span class="z">β：以標準差為單位的 b，用來比較單位不同的預測變項。</span></td></tr><tr><td>VIF · Tolerance</td><td>VIF: how much a predictor overlaps with the others; 1 = none. Tolerance = 1 ÷ VIF.<span class="z">VIF：一個預測變項和其他預測變項重疊多少；1 = 沒有。Tolerance = 1 ÷ VIF。</span></td></tr></tbody></table></div></details>
+            <div class="chk"></div>
+            <div class="calc">ŷ = a + b₁ × VO2max + b₂ × RunEcon = 501.53 − 4.494 × 55.0 + 2.348 × 200 = 724 s<span class="z">一位 VO2max 55.0、RunEcon 200 的跑者，預測的 3 公里時間是 724 秒（12 分 4 秒）</span></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div id="t3b" class="tp" hidden>
+      <div class="blk rqb"><p class="rq"><b><span class="qn">Q3.2</span>Research question 研究問題</b>After age and weekly distance, do VO₂max and running economy add explanatory power for 3-km run time?<span class="z">在年齡和每週訓練距離之外，最大攝氧量和跑步經濟性，能不能增加對 3 公里跑步時間的解釋力？</span></p><p class="sm" style="margin-top:0">Block 1 = Age and WeeklyKm, measured by questionnaire, entered first. Block 2 = VO2max and RunEcon, measured in the laboratory.<span class="z">區塊 1 = Age 和 WeeklyKm，問卷測的，先放。區塊 2 = VO2max 和 RunEcon，實驗室測的。</span></p>
+        <div class="rg" data-rg="g32" data-dv="Run3km_s" data-vars="Age,WeeklyKm,VO2max,RunEcon,Run3km_s" data-pred="Age,WeeklyKm,VO2max,RunEcon"></div></div>
+      <div data-rgopen="g32" hidden>
+      <p class="def" style="margin:0 0 10px">Continuous predictors go under <b>Covariates</b>; categorical predictors go under <b>Factors</b>. Jamovi has no box called Predictors, because regression, ANOVA and ANCOVA use the same model names.<span class="z">連續的預測變項放 Covariates，類別的放 Factors。Jamovi 沒有 Predictors 這一格，因為迴歸、變異數分析和共變數分析用同一套模型名稱。</span></p>
+      <p class="find"><b>Numbers to find 要找的數字</b>R² of Model 1 and of Model 2. In Model Comparisons: ΔR², and the F that tests it.<span class="z">模型 1 和模型 2 的 R²。Model Comparisons 裡的 ΔR²，和檢定它的 F。</span></p>
+      <div class="file">W13_Runners_Demo_Data_2026.csv <em>示範資料</em></div>
+      <div class="jw" data-num="n2_h">
+        <div class="jw-bar"><span class="dots"><i></i><i></i><i></i></span><span class="path"><span>Analyses › Regression ›</span> Linear Regression</span></div>
+        <div class="jw-body stack">
+          <div class="jw-opts"><div class="vmap" data-vars="ID:n,Age:c,WeeklyKm:c,VO2max:c,RunEcon:c,Run3km_s:c" data-boxes="Dependent Variable|Run3km_s;Covariates|Age,WeeklyKm,VO2max,RunEcon"></div>
+            <ol class="do"><li>Model Builder: <b>Block 1</b> holds all four. Take <b>VO2max</b> and <b>RunEcon</b> out of Block 1</li><li>Press <b>Add New Block</b>, then put <b>VO2max</b> and <b>RunEcon</b> into <b>Block 2</b></li><li>Model Fit: tick <b>Adjusted R²</b> and <b>F test</b></li><li>Model Coefficients: tick <b>Confidence interval</b> and <b>Standardized estimate</b> (Jamovi’s name for β · 就是 β)</li></ol></div>
+          <div class="jw-res"><h5>Model Fit Measures</h5><div class="tw"><table class="t"><thead><tr><th>Model</th><th>R</th><th>R²</th><th>Adjusted R²</th><th>F</th><th>df1</th><th>df2</th><th>p</th></tr></thead>
+            <tbody><tr><td>1</td><td>0.550</td><td data-in="r2a"></td><td>0.265</td><td>8.04</td><td>2</td><td>37</td><td>0.001</td></tr>
+            <tr><td>2</td><td>0.849</td><td data-in="r2b"></td><td>0.688</td><td>22.5</td><td>4</td><td>35</td><td>&lt; .001</td></tr></tbody></table></div>
+            <h5 style="margin-top:12px">Model Comparisons</h5><div class="tw"><table class="t"><thead><tr><th>Model</th><th></th><th>Model</th><th>ΔR²</th><th>F</th><th>df1</th><th>df2</th><th>p</th></tr></thead>
+            <tbody><tr class="go"><td>1</td><td>–</td><td>2</td><td data-in="dr2"></td><td data-in="fch"></td><td>2</td><td>35</td><td>&lt; .001</td></tr></tbody></table></div>
+            <h5 style="margin-top:12px">Model Coefficients – Run3km_s · Model 2</h5><div class="tw"><table class="t"><thead><tr><th>Predictor</th><th>Estimate</th><th>SE</th><th>Lower</th><th>Upper</th><th>t</th><th>p</th><th>Stand. Estimate</th></tr></thead>
+            <tbody><tr class="dim"><td>Intercept</td><td>489</td><td>90.5</td><td>305</td><td>673</td><td>5.40</td><td>&lt; .001</td><td></td></tr>
+            <tr><td>Age</td><td>0.537</td><td>1.11</td><td>−1.71</td><td>2.79</td><td>0.484</td><td>0.631</td><td>0.0440</td></tr>
+            <tr><td>WeeklyKm</td><td>−0.546</td><td>0.351</td><td>−1.26</td><td>0.166</td><td>−1.56</td><td>0.129</td><td>−0.173</td></tr>
+            <tr><td>VO2max</td><td>−3.72</td><td>0.893</td><td>−5.54</td><td>−1.91</td><td>−4.17</td><td>&lt; .001</td><td>−0.454</td></tr>
+            <tr><td>RunEcon</td><td>2.25</td><td>0.358</td><td>1.53</td><td>2.98</td><td>6.30</td><td>&lt; .001</td><td>0.586</td></tr></tbody></table></div>
+            <p class="jw-note">Under Model Specific Results, the drop-down chooses which model’s coefficients are shown: Model 2 here. Model Specific Results 下面的下拉選單，決定顯示哪一個模型的係數：這裡是 Model 2。</p>
+            <details class="gl"><summary>What each column means 每一欄的意思</summary><div class="tw"><table class="t"><tbody><tr><td>Model 1 · Model 2</td><td>Model 1 = Block 1 only (Age, WeeklyKm). Model 2 = Block 1 + Block 2 (all four predictors).<span class="z">Model 1 = 只有區塊 1。Model 2 = 區塊 1 + 區塊 2（四個預測變項）。</span></td></tr><tr><td>R² · Adjusted R² · F · df1 · df2 · p</td><td>For each model as a whole, as in Q3.1.<span class="z">每個模型整體的數字，和 Q3.1 相同。</span></td></tr><tr><td>Model Comparisons</td><td>The test of how much explanatory power Block 2 adds to Block 1.<span class="z">檢定區塊 2 在區塊 1 之外多了多少解釋力。</span></td></tr><tr><td>ΔR²</td><td>R² of Model 2 − R² of Model 1.<span class="z">Model 2 的 R² − Model 1 的 R²。</span></td></tr><tr><td>F · df1 · df2 · p (comparison)</td><td>The F of the change. df1 = predictors added = 2; df2 = runners − all predictors − 1 = 35. p: if Block 2 added no explanatory power (H₀), how rare an F like this is.<span class="z">變化的 F。df1 = 新加入的預測變項數 = 2；df2 = 跑者人數 − 全部預測變項數 − 1 = 35。p：如果區塊 2 沒有增加任何解釋力（H₀），這樣的 F 有多少見。</span></td></tr></tbody></table></div></details>
+            <div class="chk"></div>
+            <div class="calc">Δ<i>R</i>² = <i>R</i>² of Model 2 − <i>R</i>² of Model 1 = 0.720 − 0.303 = 0.417<span class="z">ΔR² = Model 2 的 R² − Model 1 的 R²</span></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div class="can" id="can3" hidden>✓ Your Jamovi shows the same numbers.<span class="z">你的 Jamovi 跑出同樣的數字。</span></div>
+</div></div></section>
+
+<!-- ========== 04 ========== -->
+<section id="p4" class="pnl" hidden><div class="stage neutral"><div class="wrap">
+  <div class="sh"><div class="ix">04</div><div><h2>Report · apply<span class="z">報告・應用</span></h2></div>
+    <p class="key">Every number in the sentence comes from a row you can point to. Every choice of method comes with its reason.<span class="z">句子裡的每個數字，都指得出是哪一列。每個方法的選擇，都附上理由。</span></p></div>
+  <p class="wait" data-wait="d1_r2,d2_number">The report opens after you press “Decide” in 01 and in 02.<span class="z">在 01 和 02 各按一次「決定」之後，報告才會打開。</span></p>
+  <div data-after="d1_r2,d2_number" hidden>
+    <div class="blk"><span class="tag">Report 報告 · multiple regression 多元迴歸</span><div id="rep_B"></div></div>
+    <div class="blk"><span class="tag">Report 報告 · hierarchical regression 階層迴歸</span><div id="rep_C"></div></div>
+  </div>
+  <div class="blk"><span class="tag">Apply 應用</span>
+    <div class="model">An AI assistant wrote: “With all four predictors in the model, R² = .72. So the laboratory measures, VO₂max and running economy, explain 72% of the differences in 3-km run time.”<span class="z" style="display:block;margin-top:4px">AI 助理寫道：「四個預測變項一起放，R² = .72。所以實驗室的測量（最大攝氧量和跑步經濟性）解釋了 3 公里時間差異的 72%。」</span></div>
+    <div id="q_4a"></div>
+    <div id="q_4b" style="margin-top:22px"></div>
+    <div class="tw" style="margin-top:22px"><table class="t src pico"><tbody>
+      <tr><td>Study 研究</td><td>30 swimmers · each measured once · 50-m freestyle time (s), stroke rate, stroke length, years of training<span class="z">30 位游泳選手・每人測一次・50 公尺自由式時間（秒）、划頻、划幅、訓練年資</span></td></tr>
+      <tr><td>Research question<span class="z">研究問題</span></td><td>After years of training, do stroke rate and stroke length add explanatory power for 50-m time?<span class="z">在訓練年資之外，划頻和划幅能不能增加對 50 公尺時間的解釋力？</span></td></tr></tbody></table></div>
+    <div id="d_4a"></div></div>
+  <div class="can" id="can4" hidden>✓ Reported and applied.<span class="z">寫成報告，並應用到新的設計。</span></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="blk"><h3>Your stuck log<span class="z">你的卡住紀錄</span></h3><div class="slog" id="stkList"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14.5px"><input type="checkbox" id="stkNone"> Not stuck today 今天沒有卡住</label></div>
+    <div class="blk"><h3>Hand in<span class="z">交回</span></h3>
+      <div class="row"><button class="btn" type="button" id="exSend">Send 送出</button></div>
+      <div class="note" id="exNote"></div>
+      <p class="sm" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)"><b>Only if Send does not work:</b> save the file or copy it, and email it to the TA.<span class="z"><b>只有「送出」不成功時才需要：</b>儲存檔案或複製，再 email 給助教。</span></p>
+      <div class="row" style="margin-top:6px"><button class="btn ghost" type="button" id="exSave">Save file 儲存檔案</button><button class="btn ghost" type="button" id="exCopy">Copy 複製</button></div><div class="sm" id="sumbox" hidden></div></div>
+  </div>
+</div></div></section>
+
+<div class="wrap"><div class="refs"><b>References 參考文獻</b>
+  <p>Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Lawrence Erlbaum Associates.</p>
+  <p>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <i>An introduction to statistical learning: With applications in R</i> (2nd ed.). Springer. https://doi.org/10.1007/978-1-0716-1418-1</p>
+  <p>Joyner, M. J., &amp; Coyle, E. F. (2008). Endurance exercise performance: The physiology of champions. <i>The Journal of Physiology, 586</i>(1), 35–44. https://doi.org/10.1113/jphysiol.2007.143834</p>
+  <p>Van Breukelen, G. J. P. (2006). ANCOVA versus change from baseline: More power in randomized studies, more bias in nonrandomized studies. <i>Journal of Clinical Epidemiology, 59</i>(9), 920–925. https://doi.org/10.1016/j.jclinepi.2006.02.007</p>
+</div></div>
+<div class="wrap"><footer class="foot"><span>Files 檔案：W13_Jamovi_SOP_2026 · W13_Runners_Demo_Data_2026.csv</span><span class="row" style="margin:0"><button class="btn ghost" type="button" id="prev">← Back</button><button class="btn" type="button" id="next">Next →</button></span></footer></div>
+
+<div id="fabs"><button type="button" id="ruleBtn" aria-controls="ruleDr" aria-expanded="false">Which test? 選檢定</button>
+<button type="button" id="stuckBtn" aria-controls="stuckDr" aria-expanded="false">Stuck? 卡住了 <span class="cnt" id="stuckCnt">0</span></button></div>
+<div id="ruleDr" role="dialog" aria-labelledby="ruleH" hidden>
+  <h3 id="ruleH">Which test? <span class="zh" style="font-size:15px;color:var(--ink2)">選哪個檢定</span></h3>
+  <div class="tw"><table class="t"><thead><tr><th>Design 設計</th><th>Parametric 有母數</th><th>Non-parametric 無母數</th><th>Wk</th></tr></thead><tbody>
+    <tr class="g"><td colspan="4">No factor: measured numbers<span class="z">沒有因子：測量的數值</span></td></tr>
+    <tr><td>How related are the two numbers?<span class="z">兩個數值有多相關？</span></td><td>Pearson r · regression</td><td>Spearman ρ</td><td>6 · 11</td></tr>
+    <tr><td>2+ predictors of one number: how well do they predict it together?<span class="z">2 個以上的預測變項，合起來預測一個數值</span></td><td>Multiple regression · hierarchical regression</td><td>—</td><td>13</td></tr>
+    <tr><td>Two tools measure the same thing: how well do they agree?<span class="z">兩種工具量同一件事：有多一致？</span></td><td colspan="2">Bland–Altman</td><td>11</td></tr>
+    <tr class="g"><td colspan="4">1 factor · one-way<span class="z">1 個因子・單因子</span></td></tr>
+    <tr><td>2 levels, different people<span class="z">2 個水準，不同的人</span></td><td>Welch t · independent t</td><td>—</td><td>4</td></tr>
+    <tr><td>2 levels, the same people<span class="z">2 個水準，同一批人</span></td><td>Paired t</td><td>Wilcoxon signed-rank</td><td>4 · 11</td></tr>
+    <tr><td>3+ levels, different people<span class="z">3 個以上水準，不同的人</span></td><td>One-way ANOVA</td><td>—</td><td>7</td></tr>
+    <tr><td>3+ levels, the same people<span class="z">3 個以上水準，同一批人</span></td><td>One-way RM ANOVA</td><td>Friedman</td><td>8 · 11</td></tr>
+    <tr class="g"><td colspan="4">2 factors · two-way<span class="z">2 個因子・二因子</span></td></tr>
+    <tr><td>Both factors: different people<span class="z">兩個因子都是不同的人</span></td><td>Two-way ANOVA</td><td>—</td><td>8</td></tr>
+    <tr><td>One factor of each kind: group × time<span class="z">兩種各一：組別 × 時間</span></td><td>Mixed ANOVA</td><td>—</td><td>8</td></tr>
+    <tr><td>Both factors: the same people<span class="z">兩個因子都是同一批人</span></td><td>Two-way RM ANOVA</td><td>—</td><td>8</td></tr>
+    <tr class="g"><td colspan="4">Added to the design<span class="z">設計多了一樣</span></td></tr>
+    <tr><td>A covariate<span class="z">共變數</span></td><td>ANCOVA</td><td>—</td><td>9</td></tr>
+    <tr><td>2+ DVs that belong together<span class="z">2 個以上同屬一件事的依變項</span></td><td>MANOVA</td><td>—</td><td>9</td></tr>
+    <tr><td>Many trials per person · missing values<span class="z">每人多次試作・缺值</span></td><td>Linear mixed model</td><td>—</td><td>9</td></tr>
+    <tr class="g"><td colspan="4">The outcome is a category<span class="z">結果是類別</span></td></tr>
+    <tr><td>Counts in categories, different people<span class="z">各類別的人數，不同的人</span></td><td colspan="2">χ² test</td><td>4</td></tr>
+  </tbody></table></div>
+  <div class="row"><button class="btn ghost" type="button" id="ruleClose">Close 關閉</button></div>
+</div>
+<div id="stuckDr" role="dialog" aria-labelledby="stuckH" hidden>
+  <h3 id="stuckH">Stuck? One line. <span class="zh" style="font-size:15px;color:var(--ink2)">卡住了？寫一行。</span></h3>
+  <div class="f"><b>Where 在哪裡</b><select id="stkWhere"></select></div>
+  <div class="f"><b>Kind 類型</b><div class="chips" id="stkType"></div></div>
+  <div class="f"><b>What happened 發生什麼</b><textarea id="stkWhat" placeholder="paste the message 貼上訊息"></textarea></div>
+  <div class="f"><b>Fixed by 怎麼解決</b><div class="chips" id="stkFix"></div></div>
+  <div class="f" id="stkAiF" hidden><b>Was the AI right? AI 對嗎？</b><div class="chips" id="stkAi"></div></div>
+  <div class="row"><button class="btn" type="button" id="stkSave">Save 儲存</button><button class="btn ghost" type="button" id="stkClose">Close 關閉</button><span class="sm" id="stkNote"></span></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- items: short question, short options, hints behind a button ---------- */
+var UNS=['unsure','Not sure','不確定'];
+var ITEMS=[
+ {id:'q4_ai',n:'Q4.3',page:'p4',m:'q_4a',q:['What is wrong with this sentence?','這句話哪裡不對？'],key:'delta',
+  opts:[['ok','Nothing: R² = .72 is the share explained by the laboratory measures','沒有不對：R² = .72 就是實驗室測量解釋的比例'],['delta','.72 is all four predictors together; beyond age and weekly distance, the explanatory power the laboratory measures add is ΔR² = .42','.72 是四個預測變項合起來；在年齡和每週訓練距離之外，實驗室測量多出來的解釋力是 ΔR² = .42'],['two','The laboratory measures add only .72 − .70 = .02 of explanatory power','實驗室測量只多了 .72 − .70 = .02 的解釋力'],UNS],
+  hints:[['Which predictors are in the model that has R² = .72?','R² = .72 的那個模型裡，有哪些預測變項？'],['In 02, which two R² were subtracted to find the explanatory power the laboratory measures add?','在 02，是哪兩個 R² 相減，才得到實驗室測量多出來的解釋力？']],
+  ofb:{ok:['The model with R² = .72 also holds age and weekly distance. Its R² belongs to all four predictors together.','R² = .72 的模型裡還有年齡和每週訓練距離。這個 R² 屬於四個預測變項合起來。'],two:['.72 − .70 subtracts the model without age and weekly distance, so .02 is the explanatory power age and weekly distance add. For the laboratory measures, subtract the model without them: .72 − .30.','.72 − .70 減掉的是沒有年齡和每週訓練距離的模型，所以 .02 是年齡和訓練距離多出來的解釋力。要算實驗室測量，就減掉沒有它們的模型：.72 − .30。']},
+  fb:['The AI’s sentence is fluent, not correct. R² = .72 is what the four predictors explain together. The explanatory power the laboratory measures add beyond age and weekly distance is ΔR² = .72 − .30 = .42, F(2, 35) = 26.12, p < .001. To know how much explanatory power a set adds, subtract the R² of the model without that set.','AI 的句子很流暢，但不正確。R² = .72 是四個預測變項合起來解釋的。實驗室測量在年齡和每週訓練距離之外多出來的解釋力，是 ΔR² = .72 − .30 = .42，F(2, 35) = 26.12，p < .001。想知道一組多了多少解釋力，就減去沒有那一組的模型的 R²。']},
+ {id:'q4_es',n:'Q4.4',page:'p4',m:'q_4b',q:['A thesis predicts 30-m sprint time from three strength tests with a multiple regression. Which effect size is reported with the F of the model?','一篇論文用多元迴歸，以三項肌力測驗預測 30 公尺衝刺時間。和模型的 F 一起報告的是哪一個效果量？'],key:'r2',chips:true,
+  opts:[['d','Cohen’s d','Cohen’s d'],['eta','ηp²','ηp²'],['r2','R²','R²'],['r','Pearson r','Pearson r'],UNS],
+  hints:[['What does this F test: two means, or the predictors together?','這個 F 檢定的是什麼：兩個平均數，還是所有預測變項合起來？'],['Which effect size stood beside the F in Q3.1?','Q3.1 裡，F 旁邊是哪一個效果量？']],
+  ofb:{d:['Cohen’s d compares two means. This F tests three predictors together.','Cohen’s d 比較兩個平均數。這個 F 檢定的是三個預測變項合起來。'],eta:['ηp² is the name used with the F of an ANOVA. In a regression the same idea, a share of the variation, is called R².','ηp² 是搭配變異數分析的 F 的名字。在迴歸裡，同樣是「變異的比例」，叫做 R²。'],r:['Pearson r is for two numbers. With three predictors the model is reported with R².','Pearson r 用在兩個數值。有三個預測變項時，模型用 R² 報告。']},
+  fb:['The F of a regression model is reported with R². Each predictor is then reported with its b and 95% CI. t-test: d. ANOVA: ηp². Correlation: r. Regression: R².','迴歸模型的 F 搭配 R²。之後每個預測變項報告 b 和 95% CI。t 檢定：d。變異數分析：ηp²。相關：r。迴歸：R²。']}
+];
+
+/* ---------- decisions: choose, write the reason, then the stage opens ---------- */
+var DEC=[
+ {id:'d1_r2',n:'Q1.1',page:'p1',m:'d_1a',q:['Age + WeeklyKm: R² = .30. VO2max + RunEcon: R² = .70. With all four predictors in one model, what will R² be?','年齡 + 每週訓練距離：R² = .30。最大攝氧量 + 跑步經濟性：R² = .70。四個一起放進一個模型，R² 會是多少？'],key:'about72',
+  opts:[['one','1.00','1.00'],['about72','About .72','大約 .72'],['less','Less than .70','小於 .70'],UNS],
+  ofb:{one:['.30 + .70 would count some of the differences twice. The two sets overlap.','.30 + .70 會把一部分差異算兩次。這兩組有重疊。'],less:['R² never falls when predictors are added, so it cannot be below .70.','加入預測變項，R² 只升不降，所以不可能低於 .70。']},
+  model:['About .72, not 1.00, because the two sets overlap: runners who train more also have a higher VO2max (correlation r = .56), and the same part of the differences cannot be counted twice. So how much explanatory power do the laboratory measures really add? The next stage answers that.','大約 .72，不是 1.00，因為這兩組有重疊：訓練量大的跑者，最大攝氧量也比較高（相關 r = .56），同一部分的差異不能算兩次。那麼實驗室的測量真正多了多少解釋力？下一個階段回答。']},
+ {id:'d2_number',n:'Q2.1',page:'p2',m:'d_2a',q:['The research question: beyond age and weekly distance, how much explanatory power do VO₂max and running economy add? Which number answers it?','研究問題：在年齡和每週訓練距離之外，最大攝氧量和跑步經濟性多了多少解釋力？哪一個數字回答它？'],key:'d42',
+  opts:[['r30','.30','.30'],['r70','.70','.70'],['r72','.72','.72'],['d42','.42','.42'],UNS],
+  ofb:{r30:['This is the explanatory power of age and weekly distance. The question asks how much is added beyond them.','這是年齡和每週訓練距離的解釋力。問題問的是在它們之外多了多少解釋力。'],r70:['This is VO₂max and running economy alone. It includes the part they share with age and weekly distance, so it is not “beyond”.','這是最大攝氧量和跑步經濟性單獨放的解釋力，裡面包含和年齡、訓練距離重疊的部分，所以不是「之外」。'],r72:['This is all four together, so it also counts age and weekly distance.','這是四個合起來的解釋力，年齡和訓練距離也算在裡面。']},
+  model:['.42, because the question says “beyond”: the R² of the model with the laboratory measures minus the R² of the model without them, .72 − .30. Its test is F(2, 35) = 26.12, p < .001.','.42，因為問題問的是「之外」：有實驗室測量的模型的 R²，減去沒有它們的模型的 R²，.72 − .30。它的檢定是 F(2, 35) = 26.12，p < .001。']},
+ {id:'d4_reason',n:'Q4.5',page:'p4',m:'d_4a',q:['Which analysis would you choose for this thesis? Write your reason, and say why you did not choose one of the others.','這篇論文你會選哪一個分析？寫下理由，並說明為什麼沒有選另外其中一個。'],key:'hier',
+  opts:[['all','One multiple regression with all three predictors entered together','一個多元迴歸，三個預測變項一起放'],['hier','Hierarchical regression: years of training in Block 1, stroke rate and stroke length in Block 2','階層迴歸：訓練年資放區塊 1，划頻和划幅放區塊 2'],['corr','Three Pearson correlations with 50-m time','和 50 公尺時間做三個 Pearson 相關'],UNS],
+  ofb:{all:['One model with all three gives the R² of the three together and each b. It does not say how much explanatory power stroke rate and stroke length add after years of training.','三個一起放的模型，給的是三個合起來的 R² 和每個 b。它說不出划頻和划幅在訓練年資之後多了多少解釋力。'],corr:['Three correlations look at one predictor at a time. They cannot say how much explanatory power stroke rate and stroke length add after years of training.','三個相關一次只看一個預測變項，說不出划頻和划幅在訓練年資之後多了多少解釋力。']},
+  model:['Design: 30 swimmers measured once; the 依變項（DV）and all three predictors are numbers. Question: how much explanatory power do stroke rate and stroke length add after years of training? Options: three correlations, one multiple regression with all three, hierarchical regression. Choice: hierarchical regression, because the question fixes the order (years of training first) and ΔR² with its F answers “add after”. The other options: correlations look at one predictor at a time; one multiple regression gives the R² of all three together, not the explanatory power one set adds.','設計：30 位選手各測一次；依變項（DV）和三個預測變項都是數值。問題：划頻和划幅在訓練年資之外多了多少解釋力？選項：三個相關、三個一起放的多元迴歸、階層迴歸。選擇：階層迴歸，因為問題已經決定了順序（訓練年資先放），而 ΔR² 和它的 F 正好回答「多了多少解釋力」。其他選項：相關一次只看一個預測變項；一個多元迴歸給的是三個合起來的 R²，不是其中一組多出來的解釋力。']}
+];
+
+/* ---------- number checks: the empty cells in each Jamovi window ---------- */
+var NUMS=[
+ {id:'n1_m',page:'p3',f:[['r2',.699423,'0.699'],['b',-4.493827,'−4.49'],['lo',-5.9925,'−5.99'],['hi',-2.995154,'−3.00'],['beta',-.548012,'−0.548']],
+  traps:[['r2',.836,.0006,'That is R. Read the R² column.','那是 R。讀 R² 那一欄。'],['r2',.683,.0006,'That is Adjusted R². Read the R² column.','那是 Adjusted R²。讀 R² 那一欄。'],['r2',.720,.0006,'That is the model with four predictors. Put only VO2max and RunEcon under Covariates.','那是四個預測變項的模型。Covariates 只放 VO2max 和 RunEcon。'],['b',4.49,.006,'Keep the minus sign: a higher VO2max goes with a shorter time.','保留負號：VO2max 越高，時間越短。'],['b',2.35,.006,'That is the RunEcon row. Read the VO2max row.','那是 RunEcon 那一列。讀 VO2max 那一列。'],['b',-.548,.0006,'That is Stand. Estimate. Read the Estimate column.','那是 Stand. Estimate。讀 Estimate 那一欄。'],['b',-3.72,.006,'That is the model with four predictors. Put only VO2max and RunEcon under Covariates.','那是四個預測變項的模型。Covariates 只放 VO2max 和 RunEcon。'],['b',-4.69,.006,'That is the model with VO2max alone. Add RunEcon under Covariates.','那是只有 VO2max 的模型。把 RunEcon 也放進 Covariates。'],['lo',-3,.006,'Lower is the more negative end.','Lower 是比較負的那一端。'],['hi',-5.99,.006,'Upper is the end closer to 0.','Upper 是比較接近 0 的那一端。'],['beta',-4.49,.006,'That is Estimate. Read the Stand. Estimate column.','那是 Estimate。讀 Stand. Estimate 那一欄。'],['beta',.611,.0006,'That is the RunEcon row. Read the VO2max row.','那是 RunEcon 那一列。讀 VO2max 那一列。']]},
+ {id:'n2_h',page:'p3',f:[['r2a',.302953,'0.303'],['r2b',.720359,'0.720'],['dr2',.417406,'0.417'],['fch',26.121385,'26.1']],
+  traps:[['r2a',.550,.0006,'That is R. Read the R² column.','那是 R。讀 R² 那一欄。'],['r2b',.849,.0006,'That is R. Read the R² column.','那是 R。讀 R² 那一欄。'],['r2a',.720,.0006,'That is Model 2. If there is only one model, the four predictors are all in Block 1.','那是 Model 2。如果只有一個模型，表示四個預測變項都在 Block 1。'],['r2a',.265,.0006,'That is Adjusted R². Read the R² column.','那是 Adjusted R²。讀 R² 那一欄。'],['r2b',.688,.0006,'That is Adjusted R². Read the R² column.','那是 Adjusted R²。讀 R² 那一欄。'],['r2a',.699,.0006,'The blocks are in the other order. Block 1 = Age and WeeklyKm.','區塊的順序倒過來了。Block 1 = Age 和 WeeklyKm。'],['dr2',.720,.0006,'That is the R² of Model 2. Read ΔR² in Model Comparisons.','那是 Model 2 的 R²。讀 Model Comparisons 的 ΔR²。'],['dr2',.0209,.0006,'The blocks are in the other order. Block 1 = Age and WeeklyKm.','區塊的順序倒過來了。Block 1 = Age 和 WeeklyKm。'],['fch',22.5,.06,'That is the F of Model 2. Read the F in Model Comparisons.','那是 Model 2 的 F。讀 Model Comparisons 的 F。'],['fch',8.04,.006,'That is the F of Model 1. Read the F in Model Comparisons.','那是 Model 1 的 F。讀 Model Comparisons 的 F。']]}
+];
+
+/* ---------- parts a result can report ---------- */
+var SIX=[['stat','Statistic','統計量'],['df','df','自由度'],['p','Exact p','精確 p'],['es','Effect size','效果量'],['ci','95% CI','95% CI'],['ph','Post hoc method','事後比較方法']];
+var APA={
+ B:{page:'p4',ph:'A multiple regression showed that …',
+  model:'A multiple regression showed that VO₂max and running economy together predicted 3-km run time, <i>F</i>(2, 37) = 43.05, <i>p</i> &lt; .001, <i>R</i>² = .70. Runners with a higher VO₂max were faster, <i>b</i> = −4.49 s per ml·kg⁻¹·min⁻¹, 95% CI [−5.99, −3.00].',
+  note:['R² goes with the F of the model; b and its CI go with one predictor.','R² 搭配模型的 F；b 和它的 CI 搭配一個預測變項。'],
+  src:'<h5 style="margin-top:14px">Where each number comes from<span class="z">每個數字從哪裡來</span></h5><div class="tw"><table class="t src"><tbody><tr><td>A multiple regression</td><td>Analyses › Regression › Linear Regression, with two predictors under Covariates.<span class="z">Linear Regression，Covariates 裡有兩個預測變項。</span></td></tr><tr><td><i>F</i>(2, 37) = 43.05, <i>p</i> &lt; .001</td><td>Model Fit Measures: F 43.0, df1 2, df2 37, p &lt; .001. Two decimals: 43.05.<span class="z">Model Fit Measures 的 F、df1、df2、p。兩位小數是 43.05。</span></td></tr><tr><td><i>R</i>² = .70</td><td>Model Fit Measures › R² 0.699.<span class="z">Model Fit Measures 的 R²。</span></td></tr><tr><td><i>b</i> = −4.49</td><td>Model Coefficients › VO2max row › Estimate −4.49.<span class="z">Model Coefficients › VO2max 那一列的 Estimate。</span></td></tr><tr><td>95% CI [−5.99, −3.00]</td><td>Same row › Lower −5.99, Upper −3.00.<span class="z">同一列的 Lower、Upper。</span></td></tr><tr><td>Sign 正負號</td><td>The sign of b is kept. The words give the direction: a higher VO₂max, a shorter time.<span class="z">b 保留正負號。文字寫出方向：VO₂max 越高，時間越短。</span></td></tr></tbody></table></div>'},
+ C:{page:'p4',ph:'A hierarchical regression showed that …',
+  model:'A hierarchical regression showed that age and weekly distance explained 30% of the variation in 3-km run time, <i>R</i>² = .30. Adding VO₂max and running economy raised this to 72%, Δ<i>R</i>² = .42, <i>F</i>(2, 35) = 26.12, <i>p</i> &lt; .001.',
+  note:['R² of Model 1 goes with the first block; ΔR² and its F go with the explanatory power the second block adds.','Model 1 的 R² 搭配第一個區塊；ΔR² 和它的 F 搭配第二個區塊多出來的解釋力。'],
+  src:'<h5 style="margin-top:14px">Where each number comes from<span class="z">每個數字從哪裡來</span></h5><div class="tw"><table class="t src"><tbody><tr><td>A hierarchical regression</td><td>Linear Regression with two blocks in Model Builder.<span class="z">Linear Regression，Model Builder 裡有兩個區塊。</span></td></tr><tr><td>30% · <i>R</i>² = .30</td><td>Model Fit Measures › Model 1 › R² 0.303.<span class="z">Model Fit Measures › Model 1 的 R²。</span></td></tr><tr><td>72%</td><td>Model Fit Measures › Model 2 › R² 0.720.<span class="z">Model Fit Measures › Model 2 的 R²。</span></td></tr><tr><td>Δ<i>R</i>² = .42</td><td>Model Comparisons › ΔR² 0.417.<span class="z">Model Comparisons 的 ΔR²。</span></td></tr><tr><td><i>F</i>(2, 35) = 26.12, <i>p</i> &lt; .001</td><td>Model Comparisons: F 26.1, df1 2, df2 35, p &lt; .001. Two decimals: 26.12.<span class="z">Model Comparisons 的 F、df1、df2、p。兩位小數是 26.12。</span></td></tr></tbody></table></div>'}
+};
+
+function el(id){return document.getElementById(id)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- event log (same 27 columns as Weeks 7–9) ---------- */
+var LESSON='W13_MULTIPLE_REGRESSION',CONTENT='2026.7',SCHEMA='1',STORE='W13_LAB_'+CONTENT;
+var SHEET_URL='https://script.google.com/macros/s/AKfycbzLSDiw2Ade2BuDI9UCag1HpMaUNJjiUtR72Mm6oWNQP4nwZRa9H30Kxz6mmO05anuwqA/exec';   /* Apps Script web-app URL (/exec). Empty = Save file only. */
+var SENT=0,EV=[],SEQ=0,T0=performance.now(),SID=null,VIS={page:'p0',since:performance.now(),acc:{}};
+function sid(){return 'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function now(){return new Date().toISOString()}
+function tz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}}
+function who(){return el('who').value.trim()}
+function log(o){SEQ++;var e={schema_version:SCHEMA,lesson_id:LESSON,content_version:CONTENT,learner_name:who(),session_id:SID,event_id:SID+'-'+SEQ,sequence_no:SEQ,
+  event_time:now(),timezone:tz(),elapsed_ms:Math.round(performance.now()-T0),page_id:o.page_id||VIS.page,item_id:o.item_id||'',item_version:o.item_version||CONTENT,event_type:o.event_type,
+  attempt_no:o.attempt_no||'',selected_option:o.selected_option||'',correctness:o.correctness||'',reason_option:o.reason_option||'',confidence:o.confidence||'',
+  support_type:o.support_type||'',hint_level:o.hint_level||'',answer_revealed:o.answer_revealed||'',prior_event_id:o.prior_event_id||'',visible_duration_ms:o.visible_duration_ms||'',
+  data_origin:o.data_origin||'observed_in_page',completion_status:o.completion_status||'',other_text:o.other_text||''};
+  EV.push(e);save();queueSend();return e.event_id}
+var UI={num:{},dec:{},rep:{},rv:{},demo:{c1g:0.5,s4:5,mr:['VO2max']},apa:{B:{t:'',ticks:{},sent:false,rev:'',revSent:false},C:{t:'',ticks:{},sent:false,rev:'',revSent:false}},stuck:[],none:false,tab:{}};
+var ST={};
+var RESETTING=false;
+function save(){if(RESETTING)return;try{localStorage.setItem(STORE,JSON.stringify({sid:SID,seq:SEQ,ev:EV,st:ST,name:who(),ui:UI,sent:SENT}))}catch(e){}}
+function visTick(){var n=performance.now();if(document.visibilityState==='visible'){VIS.acc[VIS.page]=(VIS.acc[VIS.page]||0)+(n-VIS.since)}VIS.since=n}
+document.addEventListener('visibilitychange',function(){visTick();log({event_type:'visibility_change',selected_option:document.visibilityState})});
+window.addEventListener('pagehide',function(){visTick();save()});
+var PANELS=['p0','p1','p2','p3','p4'],cur=0;
+function gate(en,zh){var o=document.querySelector('.gate');if(o)o.remove();var g=document.createElement('div');g.className='gate';g.setAttribute('role','status');g.innerHTML=en+'<span class="z">'+zh+'</span>';document.body.appendChild(g);setTimeout(function(){g.remove()},3800)}
+function needName(){if(!who()){go(0);el('who').focus();gate('Type your name first.','請先輸入姓名。');return true}return false}
+
+
+
+
+/* ---------- multiple choice ---------- */
+function st(id){if(!ST[id])ST[id]={att:[],hints:[],lock:false,lastEv:''};return ST[id]}
+function isKey(it,v){return it.key===v}
+function render(it){var s=st(it.id),box=el('i_'+it.id);if(!box)return;var sel=box.dataset.sel||'',n=s.att.length,done=s.lock,hn=(it.hints||[]).length,last=n?s.att[n-1]:null;
+  var h='<p class="qt">'+(it.n?'<span class="qn">'+it.n+'</span>':'')+it.q[0]+'<span class="z">'+it.q[1]+'</span></p><div class="op'+(it.chips?' chips':'')+'">';
+  it.opts.forEach(function(o){var k=isKey(it,o[0]),pr=done?(last&&last.v===o[0]):(sel===o[0]);var cls=done?(k?'key':(pr?'miss':'dim')):'';
+    var mk=done?(k?'<span class="mk">✓</span>':(pr&&last.c==='incorrect'?'<span class="mk">✗</span>':'')):'';
+    h+='<button type="button" data-v="'+o[0]+'" class="'+cls+'" aria-pressed="'+(pr?'true':'false')+'"'+(done?' disabled':'')+'>'+mk+o[1]+(o[2]!==o[1]?'<span class="z">'+o[2]+'</span>':'')+'</button>'});
+  h+='</div>';
+  s.hints.forEach(function(l){var t=it.hints[l-1];h+='<div class="hint"><span class="hl">hint '+l+'</span>'+t[0]+'<span class="z">'+t[1]+'</span></div>'});
+  if(n){var a=last;
+    if(a.c==='correct')h+='<div class="fb ok"><b>✓ '+it.fb[0]+'</b><span class="z">'+it.fb[1]+'</span></div>';
+    else if(done)h+='<div class="fb no"><b>'+it.fb[0]+'</b><span class="z">'+it.fb[1]+'</span></div>';
+    else{var of=(it.ofb&&it.ofb[a.v])?it.ofb[a.v]:null;h+='<div class="fb no"><b>'+(a.c==='unscored'?'Try once more.':'Not yet.')+(of?' '+of[0]:'')+'</b><span class="z">'+(a.c==='unscored'?'再試一次。':'再想想。')+(of?of[1]:'')+'</span></div>'}}
+  if(!done)h+='<div class="acts"><button class="btn" type="button" data-act="submit">'+(n?'Submit again 再送出':'Submit 送出')+'</button>'+(s.hints.length<hn?'<button class="btn ghost" type="button" data-act="hint">Hint 提示</button>':'')+'</div>';
+  box.innerHTML=h}
+function mount(it){var d=document.createElement('div');d.id='i_'+it.id;d.className='q';d.dataset.sel='';el(it.m).appendChild(d);render(it);
+  d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var s=st(it.id);
+    if(b.dataset.v!==undefined&&!s.lock){d.dataset.sel=b.dataset.v;render(it);return}
+    if(b.dataset.act==='hint'){var lv=s.hints.length+1;s.hints.push(lv);s.lastEv=log({page_id:it.page,item_id:it.id,event_type:'hint_open',hint_level:lv,support_type:'prewritten_hint',attempt_no:s.att.length+1,prior_event_id:s.lastEv});render(it);return}
+    if(b.dataset.act==='submit'){if(needName())return;var v=d.dataset.sel;if(!v){gate('Choose one first.','請先選一個。');return}
+      var c=v==='unsure'?'unscored':(isKey(it,v)?'correct':'incorrect'),no=s.att.length+1;s.att.push({v:v,c:c,t:now()});var fin=(c==='correct')||no>=2;s.lock=fin;
+      s.lastEv=log({page_id:it.page,item_id:it.id,event_type:no===1?'answer_submit':'revision_submit',attempt_no:no,selected_option:v,correctness:c,hint_level:s.hints.length?s.hints[s.hints.length-1]:'',answer_revealed:fin?'yes':'no',prior_event_id:s.lastEv});
+      if(fin)log({page_id:it.page,item_id:it.id,event_type:'answer_reveal',attempt_no:no,prior_event_id:s.lastEv,data_origin:'computed',correctness:c});
+      d.dataset.sel='';render(it);progress();save()}})}
+
+
+
+
+/* ---------- number checks inside the Jamovi windows ---------- */
+function numNorm(s){return String(s==null?'':s).replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)}).replace(/[。]/g,'.').replace(/^\s*[A-Za-zη²ₚ]+\s*(\([^)]*\))?\s*=\s*/,'')}
+function numParse(s){s=numNorm(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(!s)return null;var lt=/^</.test(s);s=s.replace(/^[<=]+/,'');if(/^-?\./.test(s))s=s.replace(/^(-?)\./,'$10.');var v=parseFloat(s);return isNaN(v)?null:{v:v,lt:lt}}
+function numDec(s){s=numNorm(s).replace(/[^0-9.]/g,'');var k=s.indexOf('.');return k<0?0:s.length-k-1}
+function numSig(s){s=numNorm(s).replace(/[^0-9]/g,'').replace(/^0+/,'');return s.length}
+function numOk(f,x,raw){if(!x)return false;if(f[3]&&!x.lt&&numDec(raw)>=3&&f[3].some(function(a){return Math.abs(x.v-a)<.00051}))return true;var k=f[0],ex=f[1];if(x.lt)return ex<.001&&x.v<=.001;var d=numDec(raw);
+  if(k==='p'||k==='ps'){if(d<3)return false}else if(k!=='df'&&k!=='W'){if(numSig(raw)<2)return false}
+  return Math.abs(x.v-ex)<=0.5*Math.pow(10,-d)+1e-9}
+function nstate(id){if(!UI.num[id])UI.num[id]={vals:{},att:0,ok:false,trap:null};return UI.num[id]}
+function nspec(id){for(var i=0;i<NUMS.length;i++)if(NUMS[i].id===id)return NUMS[i]}
+function fmtKey(f){var v=f[1];return f[0]==='df'?String(v):(Math.abs(v)<1&&f[0]!=='lo'&&f[0]!=='est'?v.toFixed(3).replace(/^0/,''):v.toFixed(2))}
+function nRender(id){var N=nspec(id),w=document.querySelector('.jw[data-num="'+id+'"]');if(!w)return;var s=nstate(id);
+  N.f.forEach(function(f){var td=w.querySelector('td[data-in="'+f[0]+'"]');if(!td)return;var inp=td.querySelector('input');
+    if(!inp){inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.autocomplete='off';inp.setAttribute('aria-label',f[0]);inp.dataset.k=f[0];td.appendChild(inp);
+      inp.addEventListener('input',function(){nstate(id).vals[f[0]]=inp.value;save()});inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();nCheck(id)}})}
+    if(inp.value!==(s.vals[f[0]]||''))inp.value=s.vals[f[0]]||'';
+    var x=numParse(inp.value);inp.className=s.att?(numOk(f,x,inp.value)?'good':(inp.value?'off':'')):'';inp.disabled=s.ok});
+  var c=w.querySelector('.chk');var m='';
+  if(s.ok)m='<span class="msg ok">✓ Matches 對上了</span>';
+  else if(s.att){var t=s.trap;m='<span class="msg no">'+(t?t[0]:'Type it as Jamovi shows it, and check the row.')+'<span class="z">'+(t?t[1]:'照 Jamovi 顯示的數字輸入，並檢查是哪一行。')+'</span></span>';
+    if(s.att>=3)m+='<span class="msg">Answer 答案：'+N.f.map(function(f){return f[0]+' = '+f[2]}).join(' · ')+'</span>'}
+  c.innerHTML=(s.ok?'':'<button class="btn" type="button">Check 核對</button>')+m;var b=c.querySelector('button');if(b)b.onclick=function(){nCheck(id)};
+  tabMarks()}
+function nCheck(id){if(needName())return;var N=nspec(id),s=nstate(id),all=true,str=[];
+  N.f.forEach(function(f){var x=numParse(s.vals[f[0]]);if(!numOk(f,x,s.vals[f[0]]))all=false;str.push(f[0]+'='+(s.vals[f[0]]||''))});
+  s.trap=null;if(!all)(N.traps||[]).forEach(function(t){var x=numParse(s.vals[t[0]]);if(!s.trap&&x&&Math.abs(x.v-t[1])<=t[2])s.trap=[t[3],t[4]]});
+  s.att++;if(all)s.ok=true;
+  log({page_id:N.page,item_id:id,event_type:'num_check',attempt_no:s.att,selected_option:str.join(';'),correctness:all?'correct':'incorrect',reason_option:s.trap?'trap':'',answer_revealed:(!all&&s.att>=3)?'yes':''});
+  nRender(id);repRender('B');repRender('C');progress();save()}
+
+
+
+
+/* ---------- tabs inside a stage ---------- */
+document.querySelectorAll('[data-tabs]').forEach(function(g){var key=g.dataset.tabs;
+  g.addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;UI.tab[key]=b.dataset.t;tabShow(g);log({item_id:key,event_type:'widget_use',selected_option:b.dataset.t});save()});tabShow(g)});
+function tabShow(g){var key=g.dataset.tabs,bs=g.querySelectorAll('button[data-t]'),cur=UI.tab[key]||bs[0].dataset.t;
+  bs.forEach(function(b){var on=b.dataset.t===cur;b.setAttribute('aria-selected',on?'true':'false');el(b.dataset.t).hidden=!on})}
+function tabMarks(){document.querySelectorAll('[data-tabs] button[data-t]').forEach(function(b){var ws=[].slice.call(el(b.dataset.t).querySelectorAll('.jw[data-num]'));var ok=ws.length&&ws.every(function(w){return UI.num[w.dataset.num]&&UI.num[w.dataset.num].ok});
+  var m=b.querySelector('.ok');if(ok&&!m){m=document.createElement('span');m.className='ok';m.textContent='✓';b.appendChild(m)}if(!ok&&m)m.remove()})}
+
+
+
+
+/* ---------- shared maths: t distribution ---------- */
+function lgam(x){var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953],y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);for(var j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){var qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap,h;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;h=d;for(var m=1;m<=200;m++){var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;var del=d*c;h*=del;if(Math.abs(del-1)<3e-9)break}return h}
+function betai(a,b,x){if(x<=0)return 0;if(x>=1)return 1;var bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function tP(t,df){return betai(df/2,.5,df/(df+t*t))}
+function tCrit(df){var lo=0,hi=60;for(var i=0;i<60;i++){var m=(lo+hi)/2;if(tP(m,df)>.05)lo=m;else hi=m}return (lo+hi)/2}
+function pf(p){return p<.001?'< .001':'= '+p.toFixed(3).replace(/^0/,'')}
+function fm(v){var s=Math.abs(v).toFixed(2);return (v<0&&+s!==0?'−':'')+s}
+function qnorm(p){var a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],q,r;
+  if(p<.02425){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-.02425){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+
+
+/* ---------- data for the figures (from the CSV files; see compute.py) ---------- */
+var C1D={"P":[[32.4,34.1,35.6,37.3,38.8,40.3,41.8,43.7],[36.6,35.2,41.5,39.2,45.7,43.5,46.9,47.4]],"C":[[31.9,34.6,36.5,37.6,39.6,40.9,42.5,44.4],[31.8,36.4,34.5,41.6,38.8,41.7,45.5,45.7]]};   /* [pre, post], random allocation */
+var C1E={"P":[2.4,5.4,-1.1,2.8,-3.8,-0.2,-3.1,-2.4],"C":[1.7,0.4,1.7,-1.2,0.6,-0.4,-1.6,-1.2]},C1KN=[[0.5,1.10923],[2,1.0039],[3,0.9341],[4,0.8648],[5,0.79602]];   /* how each player moves with the slider; slope at the slider stops */
+var RUNK=['Age','WeeklyKm','VO2max','RunEcon'];
+var RUN=[[30,33,50.7,200,698],[19,34,56.0,201,712],[23,27,46.8,213,782],[19,54,55.1,192,695],[27,46,52.8,201,731],[29,34,52.2,216,798],[25,26,47.0,208,770],[28,41,57.8,218,780],[27,37,54.2,188,721],[23,52,54.8,216,755],[29,41,52.0,215,760],[26,39,59.2,203,711],[26,37,50.0,197,743],[28,48,60.2,200,721],[27,59,53.8,202,705],[23,44,57.5,212,743],[24,48,53.0,193,713],[25,45,48.6,195,731],[26,35,53.5,205,742],[28,42,49.2,207,772],[26,34,55.2,226,791],[28,67,57.5,199,719],[28,31,51.8,189,727],[21,72,56.1,199,713],[20,25,53.1,218,769],[22,37,55.1,205,704],[24,24,49.3,201,775],[28,32,42.8,206,812],[27,37,53.2,219,761],[23,36,48.6,201,724],[24,35,56.9,211,805],[20,51,54.7,209,770],[26,42,61.8,190,683],[29,72,59.9,211,716],[29,45,58.2,200,732],[28,33,49.4,194,769],[33,52,59.8,182,650],[28,58,54.8,190,682],[26,63,68.3,209,657],[25,35,54.2,216,743]];   /* Age, WeeklyKm, VO2max, RunEcon, Run3km_s */
+
+/* ---------- shared maths: F distribution, least squares ---------- */
+function fP(F,d1,d2){return F<=0?1:betai(d2/2,d1/2,d2/(d2+d1*F))}
+function f2(v){return fm(v)}
+function r2f(v){return v.toFixed(2).replace(/^0/,'')}
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length}
+function sdev(a){var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/(a.length-1))}
+function inv(A){var n=A.length,M=A.map(function(r,i){var e=[];for(var j=0;j<n;j++)e.push(i===j?1:0);return r.concat(e)}),i,j,k;
+  for(i=0;i<n;i++){var p=i;for(k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;var t=M[i];M[i]=M[p];M[p]=t;var d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(j=0;j<2*n;j++)M[i][j]/=d;for(k=0;k<n;k++)if(k!==i){var f=M[k][i];if(f)for(j=0;j<2*n;j++)M[k][j]-=f*M[i][j]}}
+  return M.map(function(r){return r.slice(n)})}
+/* least squares on centred columns: y = a + b1 x1 + ... ; X = array of predictor columns */
+function ols(y,X){var n=y.length,k=X.length,my=mean(y),mx=X.map(mean),i,j,r;
+  var A=[],g=[];for(i=0;i<k;i++){A.push([]);for(j=0;j<k;j++){var s=0;for(r=0;r<n;r++)s+=(X[i][r]-mx[i])*(X[j][r]-mx[j]);A[i].push(s)}var q=0;for(r=0;r<n;r++)q+=(X[i][r]-mx[i])*(y[r]-my);g.push(q)}
+  var V=inv(A);if(!V)return null;var b=[];for(i=0;i<k;i++){var s2=0;for(j=0;j<k;j++)s2+=V[i][j]*g[j];b.push(s2)}
+  var a=my;for(i=0;i<k;i++)a-=b[i]*mx[i];var pred=[],sse=0,sst=0;for(r=0;r<n;r++){var p=a;for(i=0;i<k;i++)p+=b[i]*X[i][r];pred.push(p);sse+=(y[r]-p)*(y[r]-p);sst+=(y[r]-my)*(y[r]-my)}
+  var df2=n-k-1,ms=sse/df2,R2=1-sse/sst,F=(R2/k)/((1-R2)/df2),tc=tCrit(df2),sy=Math.sqrt(sst/(n-1)),o={a:a,b:b,se:[],t:[],p:[],lo:[],hi:[],beta:[],pred:pred,R2:R2,adj:1-(1-R2)*(n-1)/df2,F:F,df1:k,df2:df2,pF:fP(F,k,df2)};
+  for(i=0;i<k;i++){var se=Math.sqrt(ms*V[i][i]);o.se.push(se);o.t.push(b[i]/se);o.p.push(tP(b[i]/se,df2));o.lo.push(b[i]-tc*se);o.hi.push(b[i]+tc*se);o.beta.push(b[i]*Math.sqrt(A[i][i]/(n-1))/sy)}
+  return o}
+
+/* ---------- 00 · act 4: one slider, two figures, one formula ---------- */
+/* the 16 players at the random-allocation end are C1D; the slider lowers the plyometric group's starting point. Every player moves along pre and post together, so each player's change (post − pre) never changes; the ANCOVA slope (pooled within-group slope) is calculated from the dots each time */
+var C1G0=0.5,C1G1=5;
+function c1Gap(){var g=+UI.demo.c1g;return g>=C1G0&&g<=C1G1?g:C1G0}
+function c1Tgt(g){for(var i=1;i<C1KN.length;i++)if(g<=C1KN[i][0]){var a=C1KN[i-1],b=C1KN[i];return a[1]+(b[1]-a[1])*(g-a[0])/(b[0]-a[0])}return C1KN[C1KN.length-1][1]}
+function c1At(g,v){var D={},sxy=0,sxx=0;
+  ['P','C'].forEach(function(k){var sh=k==='P'?g-C1G0:0;
+    var x=C1D[k][0].map(function(p,i){return p-sh+C1E[k][i]*v}),y=x.map(function(p,i){return p+(C1D[k][1][i]-C1D[k][0][i])});
+    D[k]=[x,y];var mx=mean(x),my=mean(y);D['pre'+k]=mx;D['post'+k]=my;
+    x.forEach(function(p,i){sxy+=(p-mx)*(y[i]-my);sxx+=(p-mx)*(p-mx)})});
+  D.slope=sxy/sxx;return D}
+function c1Data(){var g=c1Gap(),t=c1Tgt(g),lo=0,hi=1.2,i;
+  if(g<=C1G0+1e-9)return c1At(g,0);
+  for(i=0;i<40;i++){var m=(lo+hi)/2;if(c1At(g,m).slope>t)lo=m;else hi=m}
+  return c1At(g,(lo+hi)/2)}
+function c1Dim(){var w=el('c1Svg_chg').getBoundingClientRect().width;return w&&w<420?{W:340,H:200}:{W:500,H:176}}
+var C1COL={C:'var(--ink2)',P:'var(--track)'};
+function c1Left(D){var d=c1Dim(),W=d.W,H=d.H,L=44,R=10,T=8,B=24,Y0=-3,Y1=8;
+  function sy(v){return H-B-(v-Y0)/(Y1-Y0)*(H-T-B)}
+  var nar=W<400,cx={C:L+(W-L-R)*(nar?.4:.38),P:L+(W-L-R)*(nar?.66:.64)},bx=L+(W-L-R)*(nar?.8:.86),v,h='';
+  h+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-width="1.5"/><line x1="'+L+'" y1="'+sy(0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+sy(0).toFixed(1)+'" stroke="var(--line)" stroke-width="1.5"/>';
+  for(v=-2;v<=8;v+=2)h+='<line x1="'+(L-5)+'" y1="'+sy(v).toFixed(1)+'" x2="'+L+'" y2="'+sy(v).toFixed(1)+'" stroke="var(--muted)"/><text x="'+(L-8)+'" y="'+(sy(v)+4).toFixed(1)+'" text-anchor="end">'+(v<0?'−'+(-v):v)+'</text>';
+  h+='<text transform="translate(12,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle">進步量 = 後測 − 前測 (cm)</text>';
+  var mm={};
+  ['C','P'].forEach(function(k){var ch=D[k][1].map(function(y,i){return y-D[k][0][i]}),m=mean(ch);mm[k]=m;
+    ch.forEach(function(c,i){h+='<circle cx="'+(cx[k]+(i-3.5)*9).toFixed(1)+'" cy="'+sy(c).toFixed(1)+'" r="4.5" fill="'+C1COL[k]+'" opacity=".85"/>'});
+    h+='<line x1="'+(L+4)+'" y1="'+sy(m).toFixed(1)+'" x2="'+(bx+8)+'" y2="'+sy(m).toFixed(1)+'" stroke="'+C1COL[k]+'" stroke-width="2.2"/>';
+    h+='<text x="'+cx[k]+'" y="'+(H-7)+'" text-anchor="middle" style="fill:var(--ink2)">'+(k==='C'?'對照組':'增強式組')+(nar?'':k==='C'?' Control':' Plyometric')+'</text>';
+    h+='<text x="'+(L+8)+'" y="'+(sy(m)-6).toFixed(1)+'" style="fill:'+C1COL[k]+';font-weight:600">平均 '+(nar?'':'mean ')+f2(m)+'</text>'});
+  var ya=sy(mm.C),yb=sy(mm.P);
+  h+='<line x1="'+bx+'" y1="'+ya.toFixed(1)+'" x2="'+bx+'" y2="'+yb.toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/><line x1="'+(bx-6)+'" y1="'+ya.toFixed(1)+'" x2="'+(bx+6)+'" y2="'+ya.toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/><line x1="'+(bx-6)+'" y1="'+yb.toFixed(1)+'" x2="'+(bx+6)+'" y2="'+yb.toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/>';
+  h+='<text x="'+(bx+11)+'" y="'+((ya+yb)/2+4.5).toFixed(1)+'" style="font-weight:600;fill:var(--ink);font-size:13px">'+f2(mm.P-mm.C)+' cm</text>';
+  var s=el('c1Svg_chg');s.setAttribute('viewBox','0 0 '+W+' '+H);s.innerHTML=h;
+  el('c1Out_chg').innerHTML='<span>斜率<span class="e">slope</span><b>1</b>（固定 fixed）</span><span>兩組差異<span class="e">difference</span><b>'+f2(mm.P-mm.C)+' cm</b></span>'}
+function c1Right(D){var d=c1Dim(),W=d.W,H=d.H,L=44,R=10,T=8,B=32,X0=27,X1=47,Y0=29,Y1=50,s=D.slope,v;
+  function sx(v){return L+(v-X0)/(X1-X0)*(W-L-R)}function sy(v){return H-B-(v-Y0)/(Y1-Y0)*(H-T-B)}
+  var h='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-width="1.5"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-width="1.5"/>';
+  for(v=30;v<=46;v+=4)h+='<line x1="'+sx(v)+'" y1="'+(H-B)+'" x2="'+sx(v)+'" y2="'+(H-B+5)+'" stroke="var(--muted)"/><text x="'+sx(v)+'" y="'+(H-B+16)+'" text-anchor="middle">'+v+'</text>';
+  for(v=30;v<=50;v+=5)h+='<line x1="'+(L-5)+'" y1="'+sy(v).toFixed(1)+'" x2="'+L+'" y2="'+sy(v).toFixed(1)+'" stroke="var(--muted)"/><text x="'+(L-8)+'" y="'+(sy(v)+4).toFixed(1)+'" text-anchor="end">'+v+'</text>';
+  h+='<text x="'+(W-R)+'" y="'+(H-3)+'" text-anchor="end">前測 pre-test (cm)</text><text transform="translate(12,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle">後測 post-test (cm)</text>';
+  h+='<clipPath id="c1clip"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath>';
+  var gx=(D.preP+D.preC)/2;
+  h+='<line x1="'+sx(gx).toFixed(1)+'" y1="'+(T+14)+'" x2="'+sx(gx).toFixed(1)+'" y2="'+(H-B)+'" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="'+sx(gx).toFixed(1)+'" y="'+(T+9)+'" text-anchor="middle">前測相同 same pre-test</text>';
+  ['C','P'].forEach(function(k){var pre=D['pre'+k],post=D['post'+k];
+    h+='<line clip-path="url(#c1clip)" x1="'+sx(X0)+'" y1="'+sy(post+s*(X0-pre)).toFixed(1)+'" x2="'+sx(X1)+'" y2="'+sy(post+s*(X1-pre)).toFixed(1)+'" stroke="'+C1COL[k]+'" stroke-width="2.2"/>';
+    D[k][0].forEach(function(x,i){h+='<circle cx="'+sx(x).toFixed(1)+'" cy="'+sy(D[k][1][i]).toFixed(1)+'" r="4.5" fill="'+C1COL[k]+'" opacity=".85"/>'})});
+  var yc=D.postC+s*(gx-D.preC),yp=D.postP+s*(gx-D.preP),diff=yp-yc;
+  h+='<line x1="'+sx(gx).toFixed(1)+'" y1="'+sy(yc).toFixed(1)+'" x2="'+sx(gx).toFixed(1)+'" y2="'+sy(yp).toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/><line x1="'+(sx(gx)-6).toFixed(1)+'" y1="'+sy(yc).toFixed(1)+'" x2="'+(sx(gx)+6).toFixed(1)+'" y2="'+sy(yc).toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/><line x1="'+(sx(gx)-6).toFixed(1)+'" y1="'+sy(yp).toFixed(1)+'" x2="'+(sx(gx)+6).toFixed(1)+'" y2="'+sy(yp).toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5"/>';
+  h+='<rect x="'+(sx(gx)+8).toFixed(1)+'" y="'+(sy((yc+yp)/2)-9).toFixed(1)+'" width="62" height="18" rx="4" fill="#fff" opacity=".92"/><text x="'+(sx(gx)+12).toFixed(1)+'" y="'+(sy((yc+yp)/2)+4.5).toFixed(1)+'" style="font-weight:600;fill:var(--ink);font-size:13px">'+f2(diff)+' cm</text>';
+  var e=el('c1Svg_est');e.setAttribute('viewBox','0 0 '+W+' '+H);e.innerHTML=h;
+  el('c1Out_est').innerHTML='<span>斜率<span class="e">slope</span><b>'+s.toFixed(2)+'</b>（估計 estimated）</span><span>兩組差異<span class="e">difference</span><b>'+f2(diff)+' cm</b></span>'}
+function c1Draw(){var D=c1Data(),g=c1Gap(),pd=D.postP-D.postC,qd=D.preP-D.preC,s=D.slope;
+  c1Left(D);c1Right(D);el('c1S').value=g;el('c1So').textContent=g.toFixed(1)+' cm';
+  el('c1F1').textContent=f2(pd)+' − 1 × ('+f2(qd)+') = '+f2(pd-qd)+' cm';
+  el('c1F2').textContent=f2(pd)+' − '+s.toFixed(2)+' × ('+f2(qd)+') ≈ '+f2(pd-s*qd)+' cm';
+  el('c1K2').classList.toggle('hold',g<3)}
+function c1Log(){log({page_id:'p0',item_id:'slope_slider',event_type:'widget_use',selected_option:'start_gap='+c1Gap().toFixed(1)+';slope_ancova='+c1Data().slope.toFixed(2)});save()}
+el('c1S').addEventListener('input',function(){UI.demo.c1g=+this.value;c1Draw()});el('c1S').addEventListener('change',c1Log);
+window.addEventListener('resize',function(){if(!el('p0').hidden)c1Draw()});
+
+/* ---------- 00 · the flow: five-step bar, rail, reveal on scroll ---------- */
+(function(){var fl=el('fl'),bar=el('flBar'),fill=el('flFill');if(!fl||!bar)return;
+  var lis=[].slice.call(bar.children),acts=[].slice.call(fl.querySelectorAll('.act')),tick=0;
+  function target(n){return fl.querySelector('[data-step="'+n+'"]')}
+  function upd(){tick=0;if(el('p0').hidden)return;var vh=window.innerHeight,r=fl.getBoundingClientRect(),step=0,n,t;
+    fill.style.height=(Math.max(0,Math.min(1,(vh*.55-r.top)/r.height))*100).toFixed(1)+'%';
+    for(n=1;n<=5;n++){t=target(n);if(t&&t.getBoundingClientRect().top<vh*.55)step=n}
+    var past=r.bottom<vh*.55;
+    lis.forEach(function(li,i){li.classList.toggle('on',!past&&i+1===step);li.classList.toggle('dn',past?true:i+1<step);
+      li.firstElementChild.setAttribute('aria-current',!past&&i+1===step?'step':'false')});
+    acts.forEach(function(a){a.classList.toggle('seen',a.getBoundingClientRect().top<vh*.55)})}
+  function ask(){if(!tick){tick=1;requestAnimationFrame(upd)}}
+  window.addEventListener('scroll',ask,{passive:true});window.addEventListener('resize',ask);
+  lis.forEach(function(li,i){li.firstElementChild.onclick=function(){var t=target(i+1);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-118,behavior:'instant'})}});
+  var brs=[].slice.call(fl.querySelectorAll('.br'));
+  if('IntersectionObserver' in window&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    document.documentElement.classList.add('flj');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
+      if(e.target.id==='flBrs'){e.target.classList.add('in');brs.forEach(function(b,i){setTimeout(function(){b.classList.add('in')},250+i*550)})}
+      else e.target.classList.add('in')})},{rootMargin:'0px 0px -12% 0px',threshold:.05});
+    fl.querySelectorAll('.rv').forEach(function(n){io.observe(n)});io.observe(el('flBrs'))}
+  window.flUpd=upd;upd()})();
+
+/* ---------- 01 · add and remove predictors: b, R² and the picture change ---------- */
+var RUNY=RUN.map(function(r){return r[4]});
+function runCol(k){var j=RUNK.indexOf(k);return RUN.map(function(r){return r[j]})}
+var MRORD=['VO2max','RunEcon','WeeklyKm','Age'];
+function mrIn(){return MRORD.filter(function(k){return UI.demo.mr.indexOf(k)>=0})}
+function mrDraw(){var ks=mrIn(),X=ks.map(runCol),M=ols(RUNY,X),vif={};
+  if(ks.length>1)ks.forEach(function(k,i){var o=ols(X[i],X.filter(function(c,j){return j!==i}));vif[k]=1/(1-o.R2)});
+  var W=640,H=360,L=62,R=18,T=16,B=46,A0=640,A1=820;function sx(v){return L+(v-A0)/(A1-A0)*(W-L-R)}function sy(v){return H-B-(v-A0)/(A1-A0)*(H-T-B)}
+  var h='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-width="1.5"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-width="1.5"/>',v;
+  for(v=650;v<=800;v+=50){h+='<line x1="'+sx(v)+'" y1="'+(H-B)+'" x2="'+sx(v)+'" y2="'+(H-B+5)+'" stroke="var(--muted)"/><text x="'+sx(v)+'" y="'+(H-B+19)+'" text-anchor="middle">'+v+'</text><line x1="'+(L-5)+'" y1="'+sy(v)+'" x2="'+L+'" y2="'+sy(v)+'" stroke="var(--muted)"/><text x="'+(L-9)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+v+'</text>'}
+  h+='<text x="'+((L+W-R)/2)+'" y="'+(H-8)+'" text-anchor="middle">predicted 3-km time (s) 預測</text><text transform="translate(15,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle">observed 3-km time (s) 實際</text>';
+  h+='<line x1="'+sx(A0)+'" y1="'+sy(A0)+'" x2="'+sx(A1)+'" y2="'+sy(A1)+'" stroke="var(--ink)" stroke-width="1.5"/>';
+  RUNY.forEach(function(y,i){var p=M.pred[i];h+='<line x1="'+sx(p).toFixed(1)+'" y1="'+sy(p).toFixed(1)+'" x2="'+sx(p).toFixed(1)+'" y2="'+sy(y).toFixed(1)+'" stroke="var(--track)" stroke-width="1" opacity=".45"/><circle cx="'+sx(p).toFixed(1)+'" cy="'+sy(y).toFixed(1)+'" r="4.5" fill="var(--track)" opacity=".85"/>'});
+  el('mrSvg').innerHTML=h;
+  document.querySelectorAll('#mrBtns [data-mrp]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mrp.split(',').sort().join(',')===ks.slice().sort().join(',')?'true':'false')});
+  el('mrTg').innerHTML=MRORD.map(function(k){var on=ks.indexOf(k)>=0;return '<button type="button" class="tgb" data-mr="'+k+'" aria-pressed="'+on+'">'+(on?'− ':'+ ')+k+'</button>'}).join('');
+  el('mrOut').innerHTML='<div class="mv"><b><i>R</i>²</b><span>share of the differences in 3-km time that goes with the predictors<span class="z">3 公里時間的差異，跟著預測變項的比例</span></span><em>'+r2f(M.R2)+'</em></div>'+
+    '<div><b>Adjusted <i>R</i>²<span class="z">調整後 R²</span></b><span>lowered for '+ks.length+' predictor'+(ks.length>1?'s':'')+'<span class="z">依 '+ks.length+' 個預測變項往下修正</span></span><em>'+r2f(M.adj)+'</em></div>'+
+    '<div><b><i>F</i>('+M.df1+', '+M.df2+')</b><span>the predictors together · <i>p</i> '+pf(M.pF)+'<span class="z">所有預測變項合起來</span></span><em>'+M.F.toFixed(2)+'</em></div>';
+  var t='<thead><tr><th>Predictor 預測變項</th><th>b</th><th>95% CI</th><th>p</th><th>β</th><th>VIF</th></tr></thead><tbody>';
+  MRORD.forEach(function(k){var i=ks.indexOf(k);
+    t+=i<0?'<tr class="dim"><td>'+k+'</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>'
+      :'<tr'+(k==='VO2max'?' class="go"':'')+'><td>'+k+'</td><td>'+f2(M.b[i])+'</td><td>['+f2(M.lo[i])+', '+f2(M.hi[i])+']</td><td>'+pf(M.p[i]).replace(/^= /,'')+'</td><td>'+f2(M.beta[i])+'</td><td>'+(ks.length>1?vif[k].toFixed(2):'—')+'</td></tr>'});
+  el('mrTab').innerHTML=t+'</tbody>';
+  el('mrCalc').innerHTML='ŷ = '+M.a.toFixed(2)+ks.map(function(k,i){return ' '+(M.b[i]<0?'−':'+')+' '+Math.abs(M.b[i]).toFixed(2)+' × '+k}).join('')+'<span class="z">預測的 3 公里時間（秒）= 截距 + 每個 b × 那個預測變項。b 的單位：預測變項每多一個單位，時間變化幾秒。</span>'}
+function mrLog(){log({page_id:'p1',item_id:'predictor_toggle',event_type:'widget_use',selected_option:mrIn().join('+')});save()}
+el('mrTg').addEventListener('click',function(e){var b=e.target.closest('button[data-mr]');if(!b)return;var k=b.dataset.mr,i=UI.demo.mr.indexOf(k);
+  if(i>=0){if(UI.demo.mr.length<2){gate('Keep at least one predictor.','至少留一個預測變項。');return}UI.demo.mr.splice(i,1)}else UI.demo.mr.push(k);mrDraw();mrLog()});
+document.querySelectorAll('[data-mrp]').forEach(function(b){b.onclick=function(){UI.demo.mr=b.dataset.mrp.split(',');mrDraw();mrLog()}});
+
+/* ---------- floating table: which test ---------- */
+function ruleOpen(){el('ruleDr').hidden=false;el('ruleBtn').setAttribute('aria-expanded','true');if(!el('stuckDr').hidden)stkClose();log({item_id:'rule_table',event_type:'widget_use',selected_option:'open'})}
+function ruleClose(){el('ruleDr').hidden=true;el('ruleBtn').setAttribute('aria-expanded','false')}
+el('ruleBtn').onclick=function(){el('ruleDr').hidden?ruleOpen():ruleClose()};el('ruleClose').onclick=ruleClose;
+el('stuckBtn').addEventListener('click',ruleClose);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!el('ruleDr').hidden)ruleClose()});
+document.addEventListener('mousedown',function(e){if(!el('ruleDr').hidden&&!e.target.closest('#ruleDr')&&!e.target.closest('#ruleBtn'))ruleClose()});
+
+
+/* ---------- chips for the APA self-check ---------- */
+function chipsHtml(sel,dis,res){return SIX.map(function(x){var k=x[0],on=!!sel[k],r='',v='';
+  if(res){var has=res[k]===1,ok=has===on;r=ok?' r-ok':' r-no';v='<span class="vd">'+(ok?(has?'✓ has it 有':'✓ missing 沒有'):(on?'✗ not there 句子沒有':'✗ you missed it 漏了'))+'</span>'}
+  return '<button type="button" data-k="'+k+'" aria-pressed="'+on+'" class="'+r.trim()+'"'+(dis?' disabled':'')+'>'+x[1]+(x[2]!==x[1]?' <span class="zh">'+x[2]+'</span>':'')+v+'</button>'}).join('')}
+
+/* ---------- APA: write → tick your own → model ---------- */
+function apaRender(k){var A=APA[k],U=UI.apa[k],b=el('apa_'+k);
+  var h='<div class="apaw"><textarea data-f="t" placeholder="'+esc(A.ph)+'"'+(U.sent?' disabled':'')+'>'+esc(U.t)+'</textarea>'+
+    '<div class="six">'+chipsHtml(U.ticks,U.sent,null)+'</div><div class="six-hint">Tap what <b>your</b> sentence has. 點選「你的」句子有的。</div>';
+  if(!U.sent)h+='<div class="row"><button class="btn" type="button" data-act="send">Submit 送出</button></div>';
+  else h+='<div class="model">'+A.model+'</div><div class="sm">'+A.note[0]+' '+A.note[1]+'</div>'+(A.src||'')+
+    '<textarea data-f="rev"'+(U.revSent?' disabled':'')+' aria-label="revision">'+esc(U.rev||U.t)+'</textarea>'+(U.revSent?'<div class="sm ok">✓ Saved 已儲存</div>':'<div class="row"><button class="btn ghost" type="button" data-act="rev">Save revision 儲存修訂</button></div>');
+  b.innerHTML=h+'</div>'}
+function apaMount(k){var b=el('apa_'+k);apaRender(k);
+  b.addEventListener('input',function(e){var f=e.target.dataset.f;if(f){UI.apa[k][f]=e.target.value;save()}});
+  b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;var U=UI.apa[k];
+    if(x.dataset.k&&!U.sent){U.ticks[x.dataset.k]=!U.ticks[x.dataset.k];apaRender(k);save();return}
+    if(x.dataset.act==='send'){if(needName())return;if(U.t.trim().length<30){gate('Write your sentence first.','請先寫你的句子。');return}
+      U.sent=true;log({page_id:APA[k].page,item_id:'apa_'+k,event_type:'apa_submit',attempt_no:1,selected_option:SIX.map(function(s){return s[0]+'='+(U.ticks[s[0]]?1:0)}).join(';'),other_text:U.t,data_origin:'self_report'});apaRender(k);progress();save();return}
+    if(x.dataset.act==='rev'){U.revSent=true;log({page_id:APA[k].page,item_id:'apa_'+k,event_type:'apa_revise',attempt_no:2,other_text:U.rev||'',data_origin:'self_report'});apaRender(k);save()}})}
+
+
+
+
+
+/* ---------- decisions: choose → write the reason → the next step opens ---------- */
+function dstate(id){if(!UI.dec[id])UI.dec[id]={v:'',t:'',sent:false,c:''};return UI.dec[id]}
+function decRender(D){var U=dstate(D.id),b=el('dec_'+D.id);if(!b)return;
+  var h='<p class="qt">'+(D.n?'<span class="qn">'+D.n+'</span>':'')+D.q[0]+'<span class="z">'+D.q[1]+'</span></p><div class="op chips">';
+  D.opts.forEach(function(o){var k=o[0]===D.key,pr=U.v===o[0],cls=U.sent?(k?'key':(pr&&o[0]!=='unsure'?'miss':'dim')):'';
+    h+='<button type="button" data-v="'+o[0]+'" class="'+cls+'" aria-pressed="'+(pr?'true':'false')+'"'+(U.sent?' disabled':'')+'>'+(U.sent&&k?'<span class="mk">✓</span>':'')+o[1]+(o[2]!==o[1]?'<span class="z">'+o[2]+'</span>':'')+'</button>'});
+  h+='</div><div class="apaw"><textarea data-f="t" aria-label="Your reason" placeholder="Your reason, in one sentence: because … 你的理由，一句話：因為…"'+(U.sent?' disabled':'')+'>'+esc(U.t)+'</textarea></div>';
+  if(!U.sent)h+='<div class="acts"><button class="btn" type="button" data-act="lock">Decide 決定</button></div>';
+  else{var of=(D.ofb&&D.ofb[U.v])?D.ofb[U.v]:null;
+    if(of)h+='<div class="fb no"><b>'+of[0]+'</b><span class="z">'+of[1]+'</span></div>';
+    h+='<div class="fb ok"><b>A reason that works 理由可以這樣寫</b>'+D.model[0]+'<span class="z">'+D.model[1]+'</span></div>'}
+  b.innerHTML=h}
+function decMount(D){var d=document.createElement('div');d.id='dec_'+D.id;d.className='q';el(D.m).appendChild(d);decRender(D);
+  d.addEventListener('input',function(e){if(e.target.dataset.f==='t'){dstate(D.id).t=e.target.value;save()}});
+  d.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;var U=dstate(D.id);if(U.sent)return;
+    if(x.dataset.v!==undefined){U.v=x.dataset.v;var keep=U.t;decRender(D);save();return}
+    if(x.dataset.act==='lock'){if(needName())return;if(!U.v){gate('Choose one first.','請先選一個。');return}
+      if((U.t||'').trim().length<8){gate('Write your reason in one sentence.','用一句話寫下你的理由。');return}
+      U.sent=true;U.c=U.v==='unsure'?'unscored':(U.v===D.key?'correct':'incorrect');
+      log({page_id:D.page,item_id:D.id,event_type:'decision_lock',attempt_no:1,selected_option:U.v,correctness:U.c,other_text:U.t,data_origin:'self_report'});
+      decRender(D);afterShow();progress();save()}})}
+var TEACH=/[?&]teacher=1/.test(location.search);
+function decSent(ids){if(TEACH)return true;return ids.split(',').every(function(i){return UI.dec[i]&&UI.dec[i].sent})}
+function afterShow(){document.querySelectorAll('[data-after]').forEach(function(n){n.hidden=!decSent(n.dataset.after)});
+  document.querySelectorAll('[data-wait]').forEach(function(n){n.hidden=decSent(n.dataset.wait)})}
+
+
+
+/* ---------- 04 · the report: move each part into its place ---------- */
+var REP={
+ B:{page:'p4',n:'Q4.1',
+  sk:'A <span class="slot" data-s="name"></span> showed that VO₂max and running economy together predicted 3-km run time, <i>F</i>(<span class="slot sm" data-s="df"></span>) = <span class="slot sm" data-s="stat"></span>, <span class="slot" data-s="p"></span>, <span class="slot" data-s="es"></span>. Runners with a higher VO₂max were faster, <span class="slot" data-s="b"></span> s per ml·kg⁻¹·min⁻¹, <span class="slot" data-s="ci"></span>.',
+  out:{name:['multiple regression'],df:['2, 37'],stat:['43.05'],p:['<i>p</i> &lt; .001'],es:['<i>R</i>² = .70'],b:['<i>b</i> = −4.49'],ci:['95% CI [−5.99, −3.00]']},
+  chips:[['name','Test name','檢定名稱','Linear Regression','n1_m'],['stat','Statistic','統計量','F 43.0','n1_m'],['df','df','自由度','2 · 37','n1_m'],['p','Exact p','精確 p','< .001','n1_m'],['es','Effect size','效果量','R² 0.699','n1_m'],['b','Estimate','b','VO2max −4.49','n1_m'],['ci','95% CI','95% CI','−5.99 · −3.00','n1_m']],
+  none:{},
+  wait:['The parts appear after you fill the cells of Q3.1 in 03.','03 的 Q3.1 空格填好後，這裡才會出現。'],
+  cmp:'<h5 style="margin-top:18px">Step 2 · Compare 對比</h5><div class="tw"><table class="t src cmp"><thead><tr><th></th><th><i>R</i>²</th><th><i>b</i></th></tr></thead><tbody>'+
+   '<tr><td>Goes with 搭配</td><td>the F: the whole model<span class="z">F：整個模型</span></td><td class="df">one predictor: VO₂max<span class="z">一個預測變項：VO₂max</span></td></tr>'+
+   '<tr><td>Question 問題</td><td>How much of the differences in 3-km time goes with the two predictors together?<span class="z">3 公里時間的差異，有多少跟著這兩個預測變項？</span></td><td class="df">How many seconds per unit of VO₂max, for runners with the same running economy?<span class="z">跑步經濟性相同的跑者，VO₂max 每多一個單位差幾秒？</span></td></tr>'+
+   '<tr><td>Unit 單位</td><td>none 沒有</td><td class="df">s per ml·kg⁻¹·min⁻¹</td></tr>'+
+   '<tr><td>Value 數值</td><td>.70</td><td class="df">−4.49, 95% CI [−5.99, −3.00]</td></tr>'+
+   '<tr><td>In words 用文字說</td><td>70% of the differences in 3-km time between runners go with VO₂max and running economy<span class="z">跑者之間 3 公里時間的差異，有 70% 跟著 VO₂max 和跑步經濟性</span></td><td class="df">about 4.5 s faster for each extra 1 ml·kg⁻¹·min⁻¹, and the data fit 3.00 to 5.99 s<span class="z">VO₂max 每多 1，大約快 4.5 秒，資料和 3.00 到 5.99 秒相容</span></td></tr></tbody></table></div>'},
+ C:{page:'p4',n:'Q4.2',
+  sk:'A <span class="slot" data-s="name"></span> showed that age and weekly distance explained 30% of the variation in 3-km run time, <span class="slot" data-s="r2a"></span>. Adding VO₂max and running economy raised this to 72%, <span class="slot" data-s="dr2"></span>, <i>F</i>(<span class="slot sm" data-s="df"></span>) = <span class="slot sm" data-s="stat"></span>, <span class="slot" data-s="p"></span>.',
+  out:{name:['hierarchical regression'],r2a:['<i>R</i>² = .30'],dr2:['Δ<i>R</i>² = .42'],df:['2, 35'],stat:['26.12'],p:['<i>p</i> &lt; .001']},
+  chips:[['name','Test name','檢定名稱','Linear Regression · 2 blocks','n2_h'],['r2a','R² of Model 1','模型 1 的 R²','0.303','n2_h'],['dr2','R² change','R² 的變化','ΔR² 0.417','n2_h'],['stat','Statistic','統計量','F 26.1','n2_h'],['df','df','自由度','2 · 35','n2_h'],['p','Exact p','精確 p','< .001','n2_h']],
+  none:{},
+  wait:['The parts appear after you fill the cells of Q3.2 in 03.','03 的 Q3.2 空格填好後，這裡才會出現。'],
+  cmp:'<h5 style="margin-top:18px">Step 2 · Compare 對比</h5><div class="tw"><table class="t src cmp"><thead><tr><th></th><th><i>R</i>² of Model 2</th><th>Δ<i>R</i>²</th></tr></thead><tbody>'+
+   '<tr><td>Question 問題</td><td>How much do all four predictors explain together?<span class="z">四個預測變項合起來解釋了多少？</span></td><td class="df">How much explanatory power do VO₂max and running economy add after age and weekly distance?<span class="z">在年齡和每週訓練距離之後，VO₂max 和跑步經濟性多了多少解釋力？</span></td></tr>'+
+   '<tr><td>Value 數值</td><td>.72</td><td class="df">.42</td></tr>'+
+   '<tr><td>Its F 它的 F</td><td><i>F</i>(4, 35) = 22.54: the whole of Model 2<span class="z">整個 Model 2</span></td><td class="df"><i>F</i>(2, 35) = 26.12: the two added predictors<span class="z">新加入的兩個預測變項</span></td></tr>'+
+   '<tr><td>Answers the research question? 回答研究問題嗎？</td><td>No: it also counts age and weekly distance<span class="z">沒有：它把年齡和訓練距離也算進去</span></td><td class="df">Yes: it is the explanatory power the tested block adds<span class="z">有：它就是要檢驗的區塊多出來的解釋力</span></td></tr></tbody></table></div>'}
+};
+function rstate(k){if(!UI.rep[k])UI.rep[k]={placed:{},none:{},tries:0,done:false};return UI.rep[k]}
+function repReady(k,c){if(TEACH)return true;var n=UI.num[c[4]];return !!(n&&(n.ok||n.att>=3))}
+var RSEL={B:'',C:''},RMSG={B:null,C:null};
+function repRender(k){var R=REP[k],U=rstate(k),b=el('rep_'+k);if(!b)return;
+  var avail=R.chips.filter(function(c){return repReady(k,c)});
+  var h='<h5><span class="qn">'+R.n+'</span>Step 1 · Main test report 主檢定報告</h5>';
+  if(!avail.length)h+='<p class="wait">'+R.wait[0]+'<span class="z">'+R.wait[1]+'</span></p>';
+  else{h+='<div class="parts">';
+    avail.forEach(function(c){var used=U.placed[c[0]]||U.none[c[0]];
+      h+='<button type="button" class="part'+(used?' used':'')+'" draggable="'+(used?'false':'true')+'" data-k="'+c[0]+'" aria-pressed="'+(RSEL[k]===c[0]?'true':'false')+'"'+(used?' disabled':'')+'><b>'+c[1]+(c[2]!==c[1]?' <span class="zh">'+c[2]+'</span>':'')+'</b>'+(c[3]?'<span class="v">'+c[3]+'</span>':'')+'</button>'});
+    h+='</div><p class="six-hint">Drag each part to its place in the sentence, or tap the part and then the place. 把每個組件拖到句子裡的位置，或先點組件、再點位置。</p>'}
+  h+='<div class="model rep">'+R.sk+'</div>';
+  var m=RMSG[k];if(m)h+='<div class="fb '+(m[2]?'ok':'no')+'"><b>'+m[0]+'</b><span class="z">'+m[1]+'</span></div>';
+  if(U.done)h+=R.cmp+(APA[k].src||'');
+  b.innerHTML=h;var cnt={};
+  b.querySelectorAll('.slot').forEach(function(s){var key=s.dataset.s;cnt[key]=(cnt[key]||0);if(U.placed[key]){s.classList.add('on');s.innerHTML=R.out[key][cnt[key]]}cnt[key]++})}
+function repPlace(k,chip,slot){var R=REP[k],U=rstate(k);if(!chip||U.placed[chip]||U.none[chip])return;if(needName())return;U.tries++;var ok=false;
+  if(R.none[chip]){U.none[chip]=1;RMSG[k]=[R.none[chip][0],R.none[chip][1],true];ok=true}
+  else if(chip===slot){U.placed[chip]=1;RMSG[k]=null;ok=true}
+  else RMSG[k]=['Not this place. Read the words around it.','不是這個位置。看看它前後的字。',false];
+  RSEL[k]='';log({page_id:R.page,item_id:'apa_'+k,event_type:'apa_place',attempt_no:U.tries,selected_option:chip+'>'+slot,correctness:ok?'correct':'incorrect'});
+  if(!U.done&&Object.keys(R.out).every(function(s){return U.placed[s]})){U.done=true;log({page_id:R.page,item_id:'apa_'+k,event_type:'apa_complete',attempt_no:U.tries,correctness:'complete',data_origin:'computed'})}
+  repRender(k);progress();save()}
+function repMount(k){var b=el('rep_'+k);repRender(k);
+  b.addEventListener('click',function(e){var c=e.target.closest('.part'),s=e.target.closest('.slot');
+    if(c&&!c.disabled){RSEL[k]=RSEL[k]===c.dataset.k?'':c.dataset.k;if(REP[k].none[c.dataset.k]&&RSEL[k]){repPlace(k,c.dataset.k,'');return}repRender(k);return}
+    if(s&&RSEL[k]&&!s.classList.contains('on'))repPlace(k,RSEL[k],s.dataset.s)});
+  b.addEventListener('dragstart',function(e){var c=e.target.closest('.part');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.k);e.dataTransfer.effectAllowed='move'});
+  b.addEventListener('dragover',function(e){var s=e.target.closest('.slot');if(s&&!s.classList.contains('on')){e.preventDefault();s.classList.add('over')}});
+  b.addEventListener('dragleave',function(e){var s=e.target.closest('.slot');if(s)s.classList.remove('over')});
+  b.addEventListener('drop',function(e){var s=e.target.closest('.slot');if(!s)return;e.preventDefault();repPlace(k,e.dataTransfer.getData('text/plain'),s.dataset.s)})}
+
+
+
+/* ---------- stuck log ---------- */
+var WHERE=[['p0','00'],['dec1','Q1.1 Decide 決定'],['dec2','Q2.1 Decide 決定'],['n1_m','Q3.1 Jamovi'],['n2_h','Q3.2 Jamovi'],['apa_B','Q4.1 Report 報告'],['apa_C','Q4.2 Report 報告'],['apply','Q4.3–Q4.5 Apply 應用'],['other','Other 其他']];
+var STYPE=[['lang','Language 語言'],['soft','Software 軟體'],['stat','Statistics 統計'],['other','Other 其他']];
+var SFIX=[['self','Myself 自己'],['page','Page 頁面'],['ai','AI'],['ta','TA 助教'],['peer','Classmate 同學'],['not','Not yet 還沒']];
+var SAI=[['right','Right 對'],['part','Partly 部分'],['wrong','Wrong 錯']];
+var SK={type:'',fix:'',ai:''};
+function chipRow(id,opts,f){el(id).innerHTML=opts.map(function(o){return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(SK[f]===o[0])+'">'+o[1]+'</button>'}).join('')}
+function stkDraw(){chipRow('stkType',STYPE,'type');chipRow('stkFix',SFIX,'fix');chipRow('stkAi',SAI,'ai');el('stkAiF').hidden=(SK.fix!=='ai')}
+el('stkWhere').innerHTML=WHERE.map(function(w){return '<option value="'+w[0]+'">'+w[1]+'</option>'}).join('');
+var DEFW={p0:'p0',p1:'dec1',p2:'dec2',p3:'n1_m',p4:'apa_B'};
+function stkOpen(pre){el('stuckDr').hidden=false;el('stuckBtn').setAttribute('aria-expanded','true');el('stkWhere').value=pre||DEFW[PANELS[cur]];SK={type:pre==='gam'?'soft':'',fix:'',ai:''};el('stkWhat').value='';el('stkNote').textContent='';stkDraw();el('stkWhat').focus();log({event_type:'stuck_open',selected_option:el('stkWhere').value})}
+function stkClose(){el('stuckDr').hidden=true;el('stuckBtn').setAttribute('aria-expanded','false')}
+el('stuckBtn').onclick=function(){el('stuckDr').hidden?stkOpen():stkClose()};el('stkClose').onclick=stkClose;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!el('stuckDr').hidden)stkClose()});
+['stkType','stkFix','stkAi'].forEach(function(id,i){el(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SK[['type','fix','ai'][i]]=b.dataset.v;stkDraw()})});
+el('stkSave').onclick=function(){if(needName()){stkClose();return}var w=el('stkWhat').value.trim();
+  if(!SK.type||!SK.fix||w.length<3){el('stkNote').className='sm bad';el('stkNote').textContent='Kind, what happened, fixed by. 類型、發生什麼、怎麼解決。';return}
+  var r={w:el('stkWhere').value,type:SK.type,fix:SK.fix,ai:SK.fix==='ai'?SK.ai:'',what:w,t:now()};UI.stuck.push(r);UI.none=false;el('stkNone').checked=false;
+  log({item_id:'stuck',event_type:'stuck_log',attempt_no:UI.stuck.length,selected_option:r.type,reason_option:r.fix,confidence:r.ai,support_type:r.w,other_text:r.what,data_origin:'self_report'});
+  stkList();save();el('stkNote').className='sm ok';el('stkNote').textContent='✓';setTimeout(stkClose,600)};
+function stkList(){el('stuckCnt').textContent=UI.stuck.length;var nm={},tn={},fn={};WHERE.forEach(function(w){nm[w[0]]=w[1]});STYPE.forEach(function(w){tn[w[0]]=w[1]});SFIX.forEach(function(w){fn[w[0]]=w[1]});
+  el('stkList').innerHTML=UI.stuck.length?UI.stuck.map(function(r){return '<div><b>'+esc(nm[r.w])+'</b> · '+esc(tn[r.type])+' · '+esc(fn[r.fix])+'<br>'+esc(r.what)+'</div>'}).join(''):'<div style="background:var(--paper)">—</div>'}
+el('stkNone').addEventListener('change',function(){UI.none=this.checked;if(UI.none)log({item_id:'stuck',event_type:'stuck_none',data_origin:'self_report'});save()});
+
+document.addEventListener('pointerdown',function(e){if(el('stuckDr').hidden)return;if(e.target.closest('#stuckDr')||e.target.closest('#stuckBtn'))return;stkClose()});
+
+
+
+/* ---------- variable maps (Jamovi option panel) ---------- */
+var ICN={n:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="4" cy="4.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="4.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+ c:'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="4" width="10" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 4V6M6 4V6.6M8.5 4V6" stroke="currentColor" stroke-width="1.1"/></svg>'};
+document.querySelectorAll('.vmap').forEach(function(m){var types={};
+  var L='<div class="vl">'+m.dataset.vars.split(',').map(function(v){var p=v.split(':');types[p[0]]=p[1];return '<span class="var">'+ICN[p[1]]+esc(p[0])+'</span>'}).join('')+'</div>';
+  var B='<div class="bx">'+m.dataset.boxes.split(';').map(function(bx){var p=bx.split('|'),its=(p[1]||'').split(',').filter(function(s){return s.trim()}),bad=its.some(function(s){return s.charAt(0)==='!'});
+    return '<div class="b'+(bad?' bad':'')+'"><span class="bl">'+esc(p[0])+'</span>'+its.map(function(s){var x=s.charAt(0)==='!',add=s.charAt(0)==='+',nm=(x||add)?s.slice(1):s,base=nm.split(/[ :→(^]/)[0];
+      return '<span class="var'+(x?' x':'')+'"'+(add?' style="outline:2px solid var(--court);outline-offset:1px"':'')+'>'+(types[base]?ICN[types[base]]:'')+esc(nm.replace('^',' | '))+'</span>'}).join('')+'</div>'}).join('')+'</div>';
+  m.innerHTML='<div class="vm">'+L+'<div class="arr">→</div>'+B+'</div>'});
+
+
+
+
+/* ---------- the 16-week track ---------- */
+var WEEKS=[['Data','資料'],['Describe','描述'],['Probability','機率'],['Testing','檢定'],['t · χ²','t・卡方'],['Correlation','相關'],['One-way','單因子'],['Two-way','二因子'],['ANCOVA · MANOVA · LMM','三個工具'],['ANCOVA · MANOVA · LMM in practice','三個工具實作'],['Ranks','無母數・一致性'],['Effect size','效果量・信賴區間'],['Regression','多元迴歸・階層迴歸'],['Writing','寫結果'],['Defend','簡報・答委員'],['Final','期末']];
+el('track16').innerHTML=WEEKS.map(function(w,i){var n=i+1,c=n<13?'done':n===13?'now':n===16?'fin':'';
+  return '<div class="seg '+c+'"><b>W'+n+'</b><span class="lab">'+w[0]+'</span><span class="lab zh">'+w[1]+'</span>'+(n===13?'<span class="here">you are here</span>':'')+'</div>'}).join('');
+
+
+/* ---------- links to the other weeks' pages ----------
+   The pages sit side by side in one GitHub Pages site (w3.html ... w13.html).
+   - Opened from that site (http/https): the links are relative, nothing to set.
+   - Opened as a downloaded file: the links need the site's address in SITE_BASE,
+     for example 'https://USERNAME.github.io/biostat2026/'. While SITE_BASE is empty, a downloaded copy shows the weeks without links.
+   A week with no entry has no link. */
+var SITE_BASE='https://ivyleionkei-debug.github.io/biostat2026/';
+var WEEK_LINKS={3:'w3.html',4:'w4.html',5:'w4.html' /* Weeks 4 and 5 share one page */,6:'w6.html',7:'w7.html',8:'w8.html',9:'w9.html',10:'w10.html',11:'w11.html',12:'w12.html'};
+var THIS_WEEK=13;
+function weekUrl(n){var u=WEEK_LINKS[n];if(!u)return '';if(/^https?:/.test(location.protocol))return u;return SITE_BASE?SITE_BASE.replace(/\/?$/,'/')+u:''}
+function weekGo(n,from){var u=weekUrl(n);if(!u)return;log({item_id:'week_link',event_type:'widget_use',selected_option:'W'+n,reason_option:from});save();window.open(u,'_blank','noopener')}
+(function(){var segs=el('track16').children;
+  WEEKS.forEach(function(w,i){var n=i+1,u=weekUrl(n),s=segs[i];if(!u||n===THIS_WEEK||!s)return;
+    var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Week '+n+' '+w[0]+' '+w[1]+' (opens in a new tab)');
+    while(s.firstChild)a.appendChild(s.firstChild);s.appendChild(a);s.classList.add('lnk');
+    a.addEventListener('click',function(e){e.preventDefault();weekGo(n,'track')})});
+  var btn=el('wkBtn'),menu=el('wkMenu');
+  btn.textContent='Wk'+THIS_WEEK;
+  menu.innerHTML=WEEKS.map(function(w,i){var n=i+1,here=n===THIS_WEEK,u=weekUrl(n),t='<b>Week '+n+':</b> '+w[0]+' <span class="zh">'+w[1]+'</span>';
+    if(here)return '<span class="wi here" role="menuitem" aria-current="true">'+t+'</span>';
+    return u?'<a class="wi" role="menuitem" href="'+u+'" target="_blank" rel="noopener" data-w="'+n+'">'+t+'</a>':'<span class="wi off" role="menuitem" aria-disabled="true">'+t+'</span>'}).join('');
+  function shut(){menu.hidden=true;btn.setAttribute('aria-expanded','false')}
+  btn.addEventListener('click',function(){var o=menu.hidden;menu.hidden=!o;btn.setAttribute('aria-expanded',o?'true':'false')});
+  menu.addEventListener('click',function(e){var a=e.target.closest('a[data-w]');if(!a)return;e.preventDefault();shut();weekGo(+a.dataset.w,'menu')});
+  document.addEventListener('pointerdown',function(e){if(!menu.hidden&&!e.target.closest('.bar .wk'))shut()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){shut();btn.focus()}});
+})();
+
+
+
+
+
+
+/* ---------- progress marks ---------- */
+function allLock(a){return a.every(function(i){return st(i).lock})}
+function allNum(a){return a.every(function(i){return UI.num[i]&&UI.num[i].att})}
+function stageDone(p){
+  if(p==='p0')return !!UI.rv.left0;
+  if(p==='p1')return decSent('d1_r2');
+  if(p==='p2')return decSent('d2_number');
+  if(p==='p3')return allNum(['n1_m','n2_h']);
+  if(p==='p4')return rstate('B').done&&rstate('C').done&&allLock(['q4_ai','q4_es'])&&!!(UI.dec.d4_reason&&UI.dec.d4_reason.sent);return false}
+function progress(){var bs=el('stops').children;PANELS.forEach(function(p,i){if(bs[i])bs[i].classList.toggle('done',stageDone(p))});
+  el('can3').hidden=!stageDone('p3');el('can4').hidden=!stageDone('p4')}
+
+ITEMS.forEach(mount);DEC.forEach(decMount);
+
+
+/* ---------- restore ---------- */
+(function(){var raw=null;try{raw=localStorage.getItem(STORE)}catch(e){}
+  if(raw){try{var o=JSON.parse(raw);if(o&&o.ev&&o.ev.length){SID=o.sid;SEQ=o.seq;EV=o.ev;ST=o.st||{};SENT=o.sent||0;el('who').value=o.name||'';if(o.ui)for(var k in o.ui)UI[k]=o.ui[k];log({event_type:'session_resume',data_origin:'computed'})}}catch(e){}}
+  if(!SID){SID=sid();log({event_type:'session_start',data_origin:'computed'})}})();
+function whoOk(){el('whoOk').textContent=who()?'✓':''}
+el('whoReset').onclick=function(){if(!confirm('Start a new session? 開始新的作答？'))return;RESETTING=true;try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
+el('who').addEventListener('change',function(){if(who()){log({page_id:'p0',item_id:'name',event_type:'name_entered',data_origin:'self_report'});whoOk();save()}});
+
+
+
+
+/* ---------- export and send ---------- */
+var COLS=['schema_version','lesson_id','content_version','learner_name','session_id','event_id','sequence_no','event_time','timezone','elapsed_ms','page_id','item_id','item_version','event_type','attempt_no','selected_option','correctness','reason_option','confidence','support_type','hint_level','answer_revealed','prior_event_id','visible_duration_ms','data_origin','completion_status','other_text'];
+function csvq(v){var s=String(v===undefined||v===null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function csv(){var rows=[COLS.join(',')];EV.forEach(function(e){e.learner_name=e.learner_name||who();rows.push(COLS.map(function(c){return csvq(e[c])}).join(','))});return rows.join('\r\n')+'\r\n'}
+function summary(){var tot=ITEMS.length+NUMS.length+DEC.length+2,ans=0;ITEMS.forEach(function(it){if(st(it.id).att.length)ans++});NUMS.forEach(function(N){if(UI.num[N.id]&&UI.num[N.id].att)ans++});DEC.forEach(function(D){if(dstate(D.id).sent)ans++});['B','C'].forEach(function(k){if(rstate(k).done)ans++});return{tot:tot,ans:ans,unf:tot-ans}}
+function exportLog(){visTick();Object.keys(VIS.acc).forEach(function(p){log({page_id:p,event_type:'visible_duration',visible_duration_ms:Math.round(VIS.acc[p]),data_origin:'computed'})});
+  var S=summary();log({event_type:'export',data_origin:'computed',completion_status:S.unf?'partial:'+S.unf+'_unanswered':'complete',other_text:'stuck='+UI.stuck.length+(UI.none?';none':'')});return S}
+function showSum(S){var b=el('sumbox');b.hidden=false;b.textContent='Done 完成 '+S.ans+' / '+S.tot+' · stuck 卡住 '+UI.stuck.length}
+function note(en,zh,cls){var n=el('exNote');n.className='note '+(cls||'');n.innerHTML=en+'<span class="z">'+zh+'</span>'}
+function stuckReady(){if(UI.stuck.length||UI.none)return true;gate('Stuck log: add a line, or tick “Not stuck today”.','卡住紀錄：寫一條，或勾「今天沒有卡住」。');return false}
+function fillName(e){if(!e.learner_name)e.learner_name=who()}
+function unsent(){return EV.filter(function(e){return e.sequence_no>SENT})}
+function payload(b){return JSON.stringify({lesson:LESSON,content:CONTENT,cols:COLS,events:b})}
+var flushT=null;
+function queueSend(){if(!SHEET_URL)return;clearTimeout(flushT);flushT=setTimeout(function(){sendNow()},1500)}
+function sendNow(cb){if(!SHEET_URL){if(cb)cb(false);return}var b=unsent();if(!b.length){if(cb)cb(true);return}var top=b[b.length-1].sequence_no;b.forEach(fillName);
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload(b)}).then(function(){SENT=Math.max(SENT,top);save();if(cb)cb(true)},function(){if(cb)cb(false)})}
+function confirmSheet(cb){var nm='w13cb'+Date.now(),sc=document.createElement('script'),done=false;function end(n){if(done)return;done=true;try{delete window[nm]}catch(e){window[nm]=undefined}sc.remove();cb(n)}
+  window[nm]=function(r){end(r&&r.n?r.n:0)};sc.onerror=function(){end(-1)};setTimeout(function(){end(-1)},8000);sc.src=SHEET_URL+'?session='+encodeURIComponent(SID)+'&cb='+nm;document.body.appendChild(sc)}
+window.addEventListener('pagehide',function(){if(!SHEET_URL||!navigator.sendBeacon)return;var b=unsent();if(!b.length)return;b.forEach(fillName);try{if(navigator.sendBeacon(SHEET_URL,new Blob([payload(b)],{type:'text/plain;charset=utf-8'}))){SENT=b[b.length-1].sequence_no;save()}}catch(e){}});
+el('exSend').onclick=function(){if(needName()||!stuckReady())return;var S=exportLog();showSum(S);
+  if(!SHEET_URL){note('Sending is not set up. Press Save file and email it to the TA.','還沒設定送出。請按「儲存檔案」，email 給助教。','bad');return}
+  note('Sending…','送出中…');sendAndCheck(true)};
+function sendAndCheck(retry){sendNow(function(ok){if(!ok){note('No connection. Press Save file and email it to the TA.','沒有網路。請按「儲存檔案」，email 給助教。','bad');return}
+  setTimeout(function(){confirmSheet(function(n){if(n>=EV.length)note('Received ✓ You can close the page.','已收到 ✓ 可以關閉頁面。','ok');
+    else if(n>=0&&retry){SENT=0;save();note('Sending again…','再送一次…');sendAndCheck(false)}
+    else note('Not confirmed. Press Save file and email it to the TA.','未能確認。請按「儲存檔案」，email 給助教。','bad')})},1500)})}
+el('exSave').onclick=function(){if(needName()||!stuckReady())return;var S=exportLog(),blob=new Blob(['﻿'+csv()],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='W13_'+who().replace(/[\\/:*?"<>|,;\s]+/g,'_')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);showSum(S);
+  note('Saved as '+a.download+'. Email it to the TA.','已儲存為 '+a.download+'，請 email 給助教。','ok')};
+el('exCopy').onclick=function(){if(needName()||!stuckReady())return;var S=exportLog();showSum(S);var t='W13 · '+who()+' · '+now()+' · '+SID+'\n\n'+csv();
+  var done=function(){note('Copied. Paste it into an email to the TA.','已複製，貼進給助教的 email。','ok')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){note('Copy failed: use Save file.','複製失敗：請用「儲存檔案」。','bad')});else note('Copy failed: use Save file.','複製失敗：請用「儲存檔案」。','bad')};
+
+
+
+
+/* ---------- 03 · before Jamovi: which variable is the DV, and what kind is each predictor ---------- */
+function rgS(k){if(!UI.rg)UI.rg={};if(!UI.rg[k])UI.rg[k]={dv:'',t:{},done:false};return UI.rg[k]}
+function rgDraw(){document.querySelectorAll('.rg').forEach(function(g){var k=g.dataset.rg,S=rgS(k),dv=g.dataset.dv,dis=S.done?' disabled':'';
+  function chip(q,v,lab,sel,right){return '<button type="button" data-q="'+q+'" data-v="'+v+'" aria-pressed="'+(sel?'true':'false')+'"'+(S.done&&right?' class="ok"':'')+dis+'>'+lab+'</button>'}
+  var h='<p class="rgq"><b>Before Jamovi: which variable is the dependent variable?</b><span class="z">打開 Jamovi 之前：哪一個變項是依變項（DV）？</span></p><div class="chips">'+g.dataset.vars.split(',').map(function(v){return chip('dv',v,v,S.dv===v,v===dv)}).join('')+'</div>';
+  if(S.done)h+='<p class="rgf">'+(S.dv===dv?'✓ ':'')+'<b>'+dv+'</b> is the dependent variable: the 3-km time is what the research question wants to predict. It goes under Dependent Variable.<span class="z">'+dv+' 是依變項：3 公里時間是研究問題要預測的東西。放 Dependent Variable。</span></p>';
+  h+='<p class="rgq"><b>Each predictor: continuous or categorical?</b><span class="z">每個預測變項：連續，還是類別？</span></p>';
+  g.dataset.pred.split(',').forEach(function(p){h+='<div class="rgr"><b>'+p+'</b><div class="chips">'+chip(p,'c','Continuous 連續',S.t[p]==='c',true)+chip(p,'n','Categorical 類別',S.t[p]==='n',false)+'</div></div>'});
+  if(S.done)h+='<p class="rgf">Every predictor here is a measured number, so each one is continuous.<span class="z">這裡每個預測變項都是量出來的數值，所以都是連續的。</span></p>';
+  else h+='<div class="row"><button class="btn" type="button" data-q="go">Check 確認</button></div>';
+  g.innerHTML=h;var o=document.querySelector('[data-rgopen="'+k+'"]');if(o)o.hidden=!S.done})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rg button[data-q]');if(!b)return;var g=b.closest('.rg'),k=g.dataset.rg,S=rgS(k),q=b.dataset.q,ps=g.dataset.pred.split(',');if(S.done)return;
+  if(q==='dv')S.dv=b.dataset.v;else if(q!=='go')S.t[q]=b.dataset.v;
+  else{if(needName())return;if(!S.dv||ps.some(function(p){return !S.t[p]})){gate('Answer each line first.','請先回答每一行。');return}
+    S.done=true;var ok=S.dv===g.dataset.dv&&ps.every(function(p){return S.t[p]==='c'});
+    log({page_id:'p3',item_id:k+'_roles',event_type:'widget_use',selected_option:'dv='+S.dv+';'+ps.map(function(p){return p+'='+S.t[p]}).join(';'),correctness:ok?'correct':'incorrect',answer_revealed:'yes'})}
+  save();rgDraw()});
+
+/* ---------- stops ---------- */
+var STOPS=[['00','Recap · Reasons','複習・選擇的理據'],['01','Multiple regression','多元迴歸'],['02','Hierarchical regression','階層迴歸'],['03','Jamovi','操作'],['04','Report · apply','報告・應用']];
+STOPS.forEach(function(s,k){var b=document.createElement('button');b.type='button';b.innerHTML='<span class="n">'+s[0]+'</span><span class="t">'+s[1]+' <span class="zh">'+s[2]+'</span></span>';b.setAttribute('aria-label',s[1]+' '+s[2]);b.onclick=function(){go(k)};el('stops').appendChild(b)});
+function go(k){var nk=Math.max(0,Math.min(PANELS.length-1,k));if(nk!==cur){visTick();log({page_id:PANELS[cur],event_type:'page_leave',visible_duration_ms:Math.round(VIS.acc[PANELS[cur]]||0),data_origin:'computed'});VIS.page=PANELS[nk];log({page_id:PANELS[nk],event_type:'page_enter'})}
+  cur=nk;PANELS.forEach(function(p,j){el(p).hidden=(j!==cur);el('stops').children[j].setAttribute('aria-current',j===cur?'true':'false')});
+  el('prev').disabled=(cur===0);el('next').disabled=(cur===PANELS.length-1);window.scrollTo({top:0,behavior:'instant'})}
+el('prev').onclick=function(){go(cur-1)};el('next').onclick=function(){go(cur+1)};
+
+
+
+
+
+
+
+/* ---------- boot ---------- */
+repMount('B');repMount('C');
+var go0=go;go=function(k){if(cur===0&&k>0&&!UI.rv.left0){UI.rv.left0=1;save()}go0(k);progress()};
+function redrawAll(){ITEMS.forEach(render);DEC.forEach(decRender);NUMS.forEach(function(N){nRender(N.id)});repRender('B');repRender('C');c1Draw();mrDraw();rgDraw();stkList();el('stkNone').checked=!!UI.none;afterShow();
+  document.querySelectorAll('[data-tabs]').forEach(tabShow);whoOk();progress()}
+redrawAll();log({page_id:'p0',event_type:'page_enter'});go(0);
+
+</script>
+</body>
+</html>
