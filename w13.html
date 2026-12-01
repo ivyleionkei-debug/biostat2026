@@ -1033,11 +1033,11 @@ table.t.steps td .why{display:block;margin-top:8px;padding-top:8px;border-top:1p
   </div>
 </div></div></section>
 
-<div class="wrap"><div class="refs"><b>References 參考文獻</b>
-  <p>Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Lawrence Erlbaum Associates.</p>
-  <p>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <i>An introduction to statistical learning: With applications in R</i> (2nd ed.). Springer. https://doi.org/10.1007/978-1-0716-1418-1</p>
-  <p>Joyner, M. J., &amp; Coyle, E. F. (2008). Endurance exercise performance: The physiology of champions. <i>The Journal of Physiology, 586</i>(1), 35–44. https://doi.org/10.1113/jphysiol.2007.143834</p>
-  <p>Van Breukelen, G. J. P. (2006). ANCOVA versus change from baseline: More power in randomized studies, more bias in nonrandomized studies. <i>Journal of Clinical Epidemiology, 59</i>(9), 920–925. https://doi.org/10.1016/j.jclinepi.2006.02.007</p>
+<div class="wrap"><div class="refs" id="refs"><b>References 參考文獻</b>
+  <p data-st="p1">Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2nd ed.). Lawrence Erlbaum Associates.</p>
+  <p data-st="p1">James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <i>An introduction to statistical learning: With applications in R</i> (2nd ed.). Springer. https://doi.org/10.1007/978-1-0716-1418-1</p>
+  <p data-st="p1">Joyner, M. J., &amp; Coyle, E. F. (2008). Endurance exercise performance: The physiology of champions. <i>The Journal of Physiology, 586</i>(1), 35–44. https://doi.org/10.1113/jphysiol.2007.143834</p>
+  <p data-st="p0">Van Breukelen, G. J. P. (2006). ANCOVA versus change from baseline: More power in randomized studies, more bias in nonrandomized studies. <i>Journal of Clinical Epidemiology, 59</i>(9), 920–925. https://doi.org/10.1016/j.jclinepi.2006.02.007</p>
 </div></div>
 <div class="wrap"><footer class="foot"><span>Files 檔案：W13_Jamovi_SOP_2026 · W13_Runners_Demo_Data_2026.csv</span><span class="row" style="margin:0"><button class="btn ghost" type="button" id="prev">← Back</button><button class="btn" type="button" id="next">Next →</button></span></footer></div>
 
@@ -1690,6 +1690,9 @@ repMount('B');repMount('C');
 var go0=go;go=function(k){if(cur===0&&k>0&&!UI.rv.left0){UI.rv.left0=1;save()}go0(k);progress()};
 function redrawAll(){ITEMS.forEach(render);DEC.forEach(decRender);NUMS.forEach(function(N){nRender(N.id)});repRender('B');repRender('C');c1Draw();mrDraw();rgDraw();stkList();el('stkNone').checked=!!UI.none;afterShow();
   document.querySelectorAll('[data-tabs]').forEach(tabShow);whoOk();progress()}
+/* references: each stage shows only the sources it cites */
+function refShow(){var n=0;document.querySelectorAll('#refs p[data-st]').forEach(function(p){var on=p.dataset.st.split(' ').indexOf(PANELS[cur])>=0;p.hidden=!on;if(on)n++});el('refs').hidden=!n}
+var go1=go;go=function(k){go1(k);refShow()};
 redrawAll();log({page_id:'p0',event_type:'page_enter'});go(0);
 
 </script>
